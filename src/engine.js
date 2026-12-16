@@ -433,8 +433,8 @@ function say(speaker, text, opts) {
   opts = opts || {};
   text = fmt(text);
   textbox.style.display = 'block'; tnext.style.display = 'none'; showHint(null);
+  if (speaker && S && S.girls[speaker] && !S.girls[speaker].met && !S.girls[speaker].known && G(speaker) && text.includes(G(speaker).name)) { S.girls[speaker].known = true; updIdle(); }
   const nm = speaker ? speakerName(speaker) : null;
-  if (speaker && S && S.girls[speaker] && !S.girls[speaker].met && G(speaker) && text.includes(G(speaker).name)) S.girls[speaker].known = true;
   if (nm) { namebox.style.display = 'block'; namebox.textContent = nm; const g = G(speaker); namebox.style.borderColor = g ? g.color : speaker === 'me' ? '#6fd3ff' : '#fff'; namebox.style.color = '#fff'; namebox.style.background = g ? `linear-gradient(90deg, ${g.color}cc, #0a0a3a 85%)` : '#0a0a3a'; }
   else namebox.style.display = 'none';
   const showFace = opts.face;
