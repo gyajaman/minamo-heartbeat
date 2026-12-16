@@ -12,7 +12,14 @@ for (const f of order) {
 }
 const html = `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#05050f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Minamo">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
 <title>Minamo Heartbeat</title>
 ${['16','32','64'].map(n => `<link rel="icon" type="image/png" sizes="${n}x${n}" href="data:image/png;base64,${fs.readFileSync(path.join(__dirname, '..', 'art', 'favicon' + n + '.png')).toString('base64')}">`).join('\n')}
 <meta name="claude:search" content="A retro PC-98 style dating simulation game set in a flooded, cozy Tokyo of 2089. You plan weeks as a water-taxi courier, raise stats, go on salvage dives, give gifts and date six women before the Great Low Tide confession. Pixel-art portraits, dithered backgrounds and FM-synth chiptune music, in the style of 90s Japanese visual novels like Tokimeki Memorial.">

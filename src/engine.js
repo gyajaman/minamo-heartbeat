@@ -146,8 +146,12 @@ let S = null; // run state
 // ============================================================ STYLE + DOM
 const CSS = `
 html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:manipulation;overscroll-behavior:none}
-#wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#05050f}
-#screen{position:relative;width:640px;height:400px;transform-origin:center center;overflow:hidden;background:#000;font-family:'DotGothic16','MS Gothic','Osaka',monospace;font-size:16px;line-height:20px;color:#fff;user-select:none;-webkit-user-select:none;cursor:default}
+:root{--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px)}
+#wrap{position:fixed;inset:0;overflow:hidden;background:#05050f}
+#mobtip{position:absolute;left:0;right:0;display:none;text-align:center;color:#9ab;font-family:'DotGothic16',monospace;font-size:14px;line-height:20px;padding:0 18px}
+#mobtip b{color:#ffd36f;font-weight:normal}
+#fsbtn{position:absolute;display:none;font-family:'DotGothic16',monospace;font-size:13px;line-height:16px;color:#fff;background:#0a0a3a;border:2px solid #6fd3ff;padding:6px 8px;cursor:pointer;text-align:center;z-index:5}
+#screen{position:absolute;left:0;top:0;flex-shrink:0;width:640px;height:400px;transform-origin:0 0;overflow:hidden;background:#000;font-family:'DotGothic16','MS Gothic','Osaka',monospace;font-size:16px;line-height:20px;color:#fff;user-select:none;-webkit-user-select:none;cursor:default}
 #screen canvas,#screen img.px{image-rendering:pixelated;image-rendering:crisp-edges}
 #view{position:absolute;left:0;top:0;width:640px;height:400px}
 .win{position:absolute;background:#0a0a3a;border:2px solid #fff;box-shadow:inset 0 0 0 2px #0a0a3a,inset 0 0 0 4px #6fd3ff,3px 3px 0 #000;padding:8px 10px;box-sizing:border-box}
@@ -258,8 +262,42 @@ function buildDOM() {
   layer = el('div'); layer.style.cssText = 'position:absolute;inset:0;z-index:10;pointer-events:none'; screen.appendChild(layer);
   toasts = el('div'); toasts.id = 'toasts'; screen.appendChild(toasts);
   fadeEl = el('div'); fadeEl.id = 'fade'; screen.appendChild(fadeEl);
-  const fit = () => { const s = Math.min(innerWidth / W, innerHeight / H); screen.style.transform = `scale(${s >= 1 ? Math.max(1, Math.floor(s * 4) / 4) : s})`; };
-  addEventListener('resize', fit); fit();
+  const tip = el('div'); tip.id = 'mobtip'; wrap.appendChild(tip);
+  const fsb = el('div'); fsb.id = 'fsbtn'; wrap.appendChild(fsb);
+  const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const touch = matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 0;
+  const standalone = matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches || navigator.standalone === true;
+  const canFS = !!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen);
+  const isFS = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+  fsb.innerHTML = canFS ? '&#9974;<br>Full<br>screen' : 'Full<br>screen?';
+  fsb.addEventListener('click', e => {
+    e.stopPropagation();
+    if (canFS) {
+      const de = document.documentElement, rq = de.requestFullscreen || de.webkitRequestFullscreen;
+      try { const pr = rq.call(de, { navigationUI: 'hide' }); if (pr && pr.then) pr.then(() => { try { const so = window.screen.orientation; so && so.lock && so.lock('landscape').catch(() => { }); } catch (err) { } }).catch(() => { }); } catch (err) { }
+    } else alert(isIOS ? 'iPhone and iPad browsers cannot hide their toolbars for a web page.\n\nFor a full-screen game: tap Share, then "Add to Home Screen", and open Minamo Heartbeat from your home screen.' : 'Use your browser menu: "Install app" or "Add to Home screen", then open the game from there for full screen.');
+  });
+  const fit = () => {
+    const vv = window.visualViewport, vw = vv ? vv.width : innerWidth, vh = vv ? vv.height : innerHeight;
+    const cs = getComputedStyle(document.documentElement), sa = k => parseFloat(cs.getPropertyValue('--sa' + k)) || 0;
+    const L = sa('l'), Rr = sa('r'), T = sa('t'), B = sa('b'), aw = vw - L - Rr, ah = vh - T - B;
+    let s = Math.min(aw / W, ah / H); if (s >= 1) s = Math.max(1, Math.floor(s * 4) / 4);
+    const gw = W * s, gh = H * s, portrait = vh > vw * 1.1;
+    const x = L + (aw - gw) / 2, y = portrait ? T + Math.max(10, Math.min((ah - gh) / 2, ah * 0.12)) : T + (ah - gh) / 2;
+    screen.style.transform = `translate(${Math.round(x)}px,${Math.round(y)}px) scale(${s})`;
+    if (portrait && touch) {
+      tip.style.display = 'block'; tip.style.top = Math.round(y + gh + 18) + 'px';
+      tip.innerHTML = '<b>Turn your phone sideways</b> for a bigger screen.' + (standalone ? '' : isIOS ? '<br><br>For full screen with no browser bars: tap Share, then <b>Add to Home Screen</b>, and play from your home screen.' : '<br><br>For full screen: turn sideways and tap <b>Full screen</b>, or use <b>Install app</b> in your browser menu.');
+    } else tip.style.display = 'none';
+    const side = vw - L - Rr - gw;
+    if (touch && !portrait && !standalone && !isFS() && side >= 90) { fsb.style.display = 'block'; fsb.style.right = Math.round(Rr + 6) + 'px'; fsb.style.bottom = Math.round(B + 8) + 'px'; }
+    else fsb.style.display = 'none';
+  };
+  addEventListener('resize', fit); addEventListener('orientationchange', () => setTimeout(fit, 150));
+  if (window.visualViewport) visualViewport.addEventListener('resize', fit);
+  document.addEventListener('fullscreenchange', fit); document.addEventListener('webkitfullscreenchange', fit);
+  fit();
+  if ('serviceWorker' in navigator && location.protocol === 'https:' && /github\.io$/.test(location.hostname)) navigator.serviceWorker.register('sw.js').catch(() => { });
   textbox.addEventListener('click', () => TXT.advance && TXT.advance());
   view.addEventListener('click', () => TXT.advance && TXT.advance());
   addEventListener('keydown', onKey);
