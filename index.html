@@ -3092,19 +3092,853 @@ window.LOGO_ART="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAbgAAABTCAYAAADtP
 
 </script>
 <script>/* ===== ost_a.js ===== */
-// OST overrides (a)
+// OST overrides (a): 'title', 'ending', 'lowtide'. All melodies original; built on the shared Minamo motif
+//   G4 C5 E5 G5:4 F5 E5 | D5 E5 C5 A4 C5:8   (written in C, transposed via tr / key changes below)
+(function () {
+  'use strict';
+  window.SONG_OVERRIDES = window.SONG_OVERRIDES || {};
+  window.PATCH_OVERRIDES = window.PATCH_OVERRIDES || {};
+
+  // ---------------- patches ----------------
+  // bright FM slap bass: hard index pop on the attack, short body
+  window.PATCH_OVERRIDES.a_slap = { a: 0.001, d: 0.28, s: 0.45, r: 0.06, lvl: 0.95,
+    ops: [{ cr: 1, mr: 1, i0: 6.0, i1: 1.0, id: 0.035 }, { cr: 1, mr: 3, i0: 3.2, i1: 0, id: 0.01, lvl: 0.28 }] };
+  // soft glass bell / celesta for the low-tide night
+  window.PATCH_OVERRIDES.a_glass = { a: 0.003, d: 2.2, s: 0, r: 0.8, lvl: 0.34,
+    ops: [{ cr: 1, mr: 4, i0: 1.4, i1: 0.1, id: 0.5 }, { cr: 3, mr: 1, i0: 0.5, i1: 0, id: 0.2, lvl: 0.12 }] };
+  // warm slow pad (choir-ish detuned pair with an octave sheen)
+  window.PATCH_OVERRIDES.a_pad = { a: 0.6, d: 1.5, s: 0.9, r: 0.9, lvl: 0.16, vib: { rate: 4.4, depth: 6, delay: 0.5 },
+    ops: [{ cr: 1, mr: 1, i0: 0.7, i1: 0.6, id: 1, det: 6 }, { cr: 1, mr: 1, i0: 0.7, i1: 0.6, id: 1, det: -6 }, { cr: 2, lvl: 0.18 }] };
+
+  // ---------------- helpers ----------------
+  function L() { return Array.prototype.slice.call(arguments).join(' | '); }
+  function R(n) { var a = []; for (var i = 0; i < n; i++) a.push('r:16'); return a.join(' | '); }
+  function rep(bar, n) { var a = []; for (var i = 0; i < n; i++) a.push(bar); return a.join(' | '); }
+  var PC = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+  var NM = ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'];
+  // transpose every note token of a line by n semitones (rests, ties and durations kept)
+  function tp(line, n) {
+    return line.replace(/\b([A-G])(#|b)?(-?\d)\b/g, function (all, l, a, o) {
+      var m = 12 * (+o + 1) + PC[l] + (a === '#' ? 1 : a === 'b' ? -1 : 0) + n;
+      return NM[((m % 12) + 12) % 12] + (Math.floor(m / 12) - 1);
+    });
+  }
+  // pad line: one long chord per bar, or two halves when the chord bar has two symbols
+  function padLine(chords, one, two) {
+    return chords.split('|').map(function (b) { return b.trim().split(/\s+/).length > 1 ? two : one; }).join(' | ');
+  }
+
+  // =====================================================================================
+  // 1. TITLE  "Minamo Heartbeat (Main Theme)"   Bb major (C + tr -2), 140 BPM, 40 bars
+  //    Intro 1-4 | A 5-12 | A' 13-20 | Bridge 21-28 | Climax (up a tone) 29-36 | Turnaround 37-40
+  // =====================================================================================
+  (function () {
+    var cI = 'Abmaj7 | Bb6 | Abmaj7 Bb6 | G7sus4 G7';
+    var cA = 'Cmaj7 | Am7 | Fmaj7 | G7sus4 G7 | Cmaj7 | Am7 D7 | Dm7 G7 | C6';
+    var cA2 = 'Cmaj7 | Am7 | Fmaj7 | G7sus4 G7 | Cmaj7 | Am7 D7 | Fm7 Bb7 | Cmaj7 C7';
+    var cB = 'Fmaj7 | G/F | Em7 | Am7 | Dm7 | Fm6 | Em7 | A7sus4 A7';
+    var cC = 'Dmaj7 | Bm7 | Gmaj7 | A7sus4 A7 | Dmaj7 | Bm7 E7 | Gmaj7 F#m7 | Em7 A7';
+    var cT = 'Bbmaj7 | C6 | D | G7sus4 G7';
+    var chords = L(cI, cA, cA2, cB, cC, cT);
+
+    // hook: motif + tresillo answer
+    var hook1 = L('G4 C5 E5 G5:4 F5 E5:4', 'D5 E5 C5 A4 C5:8', 'A5:3 G5:3 E5:2 F5:3 E5:3 C5:2', 'D5:3 C5:3 D5:2 G5:4 F5 D5');
+    var hook2 = L('G4 C5 E5 G5:4 F5 E5 D5', '~ E5 C5 A4 C5:8');           // pushed (anticipated) restatement
+    var mA = L(hook1, hook2, 'A5:3 G5:3 F5:2 D5:3 E5:3 F5:2', 'E5:6 D5:2 C5:4 r:4');
+    var mA2 = L(hook1, hook2, 'Ab5:3 G5:3 F5:2 D5:3 F5:3 Ab5:2', 'G5:6 E5:2 C5:4 r:4'); // backdoor cadence
+    var mB = L('C6:6 A5:6 E5:4', 'r:16', 'B5:6 G5:6 D5:4', 'r:16', 'A5:6 F5:6 C5:4', 'r:16',
+      'E5 F#5 G5 A5 B5:4 D6 B5', 'A5:6 G5:2 E5:4 C#5:2 E5:2');
+    var mC = L(tp(hook1, 2), tp(hook2, 2), 'B5:3 A5:3 G5:2 A5:3 F#5:3 E5:2', 'G5:3 F#5:3 E5:2 C#5:3 E5:3 G5:2');
+    var mT = L('F5:3 D5:3 F5:2 A5:8', 'G5:3 E5:3 G5:2 C6:8', 'A5:3 F#5:3 A5:2 D6:8', '~:4 r:12');
+    var lead = L(R(4), mA, mA2, mB, mC, mT);
+
+    var brass = L(
+      // intro fanfare: the motif's rising arpeggio climbing bVI -> bVII
+      'Eb4 Ab4 C5 Eb5:6 G5 Eb5', 'F4 Bb4 D5 F5:6 G5 F5', 'Ab5:3 G5:3 Eb5:2 Bb5:3 Ab5:3 F5:2', 'G5:6 F5 D5:4 B4:4',
+      R(7), 'r:12 G4:1 A4:1 B4:2',
+      // A': answers in the held notes, thirds in the backdoor cadence
+      'r:16', 'r:10 E5:1 G5:1 A5:2 G5:2', 'r:16', 'r:16', 'r:16', 'r:10 D5:1 F#5:1 A5:2 F#5:2',
+      'F5:3 Eb5:3 C5:2 Bb4:3 D5:3 F5:2', 'E5:6 C5:2 G4:4 G4:1 A4:1 Bb4:2',
+      // bridge: call (SSG) and response (brass), then both climb
+      'r:16', 'r:2 B4:2 D5:2 G5:6 F5:2 D5:2', 'r:16', 'r:2 C5:2 E5:2 A5:6 G5:2 E5:2', 'r:16', 'r:2 Ab4:2 C5:2 F5:6 D5:2 C5:2',
+      'B4 D5 E5 F#5 G5:4 B5 G5', 'E5:6 D5:2 C#5:4 A4:2 C#5:2',
+      // climax: an octave under the lead
+      tp(mC, -12),
+      // turnaround in thirds, then a run down into the intro
+      'D5:3 Bb4:3 D5:2 F5:8', 'E5:3 C5:3 E5:2 G5:8', 'F#5:3 D5:3 F#5:2 A5:8', 'G5:3 F5:3 D5:2 B4:2 G4:2 F4:2 D4:2');
+
+    var pA = 'R:3 R:1 O:2 r:1 R:1 R:3 5:1 O:2 A:2';
+    var pA2 = 'R:2 O:1 R:1 r:1 R:1 O:2 R:2 5:1 R:1 O:2 7:1 A:1';
+    var pBr1 = 'R:6 R:2 r:4 5:2 O:2';
+    var pBr2 = 'R:4 3:4 5:4 A:4';
+    var pC = 'R:1 r:1 O:1 r:1 R:2 O:2 R:1 r:1 O:1 r:1 5:2 A:2';
+    var pT = 'R:3 R:3 R:2 O:3 R:3 A:2';
+    var bass = L(rep(pA, 12), rep(pA2, 8), rep(pBr1, 4), rep(pBr2, 4), rep(pC, 8), rep(pT, 3), 'R:3 R:3 R:2 5:2 7:2 O:2 A:2');
+
+    var pE = 'x:3 x:3 r:2 x:3 x:3 r:2';
+    var ep = L(rep(pE, 20), rep('x:8 x:8', 4), rep(pE, 12), rep('x:3 x:3 x:2 x:3 x:3 x:2', 3), pE);
+    var strings = L(rep('x:8 x:8', 4), R(8), rep('x:8 x:8', 28));
+    var bells = L(R(20), rep('2 3 4 5 4 3 2 3', 16), R(4));
+
+    window.SONG_OVERRIDES.title = {
+      name: 'Minamo Heartbeat (Main Theme)', tempo: 140, tr: -2, spb: 16, bars: 40,
+      echo: { beats: 0.75, fb: 0.3, wet: 0.26 },
+      chords: chords,
+      ch: [
+        { type: 'mel', inst: 'ssg', vol: 0.85, pan: 0.12, send: 0.42, line: lead },
+        { type: 'mel', inst: 'brass', vol: 0.52, pan: -0.22, send: 0.14, line: brass },
+        { type: 'bass', inst: 'a_slap', vol: 0.72, line: bass },
+        { type: 'comp', inst: 'ep', vol: 0.45, lo: 52, pan: -0.35, send: 0.18, gate: 0.8, line: ep },
+        { type: 'comp', inst: 'strings', vol: 0.42, lo: 58, pan: 0.35, gate: 1.02, line: strings },
+        { type: 'arp', inst: 'bell', vol: 0.22, lo: 74, pan: 0.45, send: 0.4, line: bells },
+        { type: 'drums', vol: 0.78, seq: 'IAAF' + 'CAAAAAAF' + 'CPPPPPPF' + 'QQQQBBBG' + 'CPPPCPPF' + 'EEEF',
+          pats: {
+            I: { k: 'x.....x...x.....', s: '....x.......x...', h: '..x...x...x...x.', c: 'x...............' },
+            A: { k: 'x.....x.x.....x.', s: '....x..g....x...', h: 'x.x.x.x.x.x.x...', o: '..............x.' },
+            P: { k: 'x.....x.x.....x.', s: '....x..g....x...', p: '....x.......x...', h: 'x.x.X.x.x.x.X...', o: '..............x.' },
+            C: { k: 'x.....x.x.....x.', s: '....x..g....x...', h: '..x.x.x.x.x.x...', o: '..............x.', c: 'x...............' },
+            F: { k: 'x.....x.x.......', s: '....x.......x.xx', m: '........xx......', t: '..........xx....', h: 'x.x.x.x.........' },
+            Q: { k: 'x.........x.....', s: '........x.......', r: 'x.g.x.g.x.g.x.g.' },
+            B: { k: 'x...x...x...x...', s: '....x.......x...', h: 'x...x...x...x...', o: '..x...x...x...x.' },
+            G: { k: 'x...x...x...x...', s: 'x.x.x.x.xgxgxxXX', t: '..............x.' },
+            E: { k: 'x.....x.x.......', s: '....x.......x...', p: '....x.......x...', h: '..x.x.x.x.x.x.x.', c: 'x...............' }
+          } }
+      ]
+    };
+  })();
+
+  // =====================================================================================
+  // 2. ENDING  "Words at Low Tide (Credits)"   Bb major (C + tr -2), 84 BPM half-time, 30 bars
+  //    Intro 1-2 | A (tender, flute) 3-10 | B (swell) 11-18 | Climax (up a tone) 19-26 | Coda 27-30
+  // =====================================================================================
+  (function () {
+    var cI = 'Fmaj7 | G7sus4';
+    var cA = 'Cmaj7 | Am7 Am7/G | Fmaj7 | Em7 A7 | Dm7 | G7 | Em7 A7 | Dm7 C7';
+    var cB = 'Fmaj7 | G/F | Em7 | A7 | Dm7 | Gm7 C7 | Bbmaj7 | A7sus4 A7';
+    var cC = 'Dmaj7 | Bm7 Bm7/A | Gmaj7 | F#m7 B7 | Em7 | A7 | Gmaj7 A7 | D';
+    var cK = 'Gmaj7 | Gm6 | Dmaj7 | Gm7 C7sus4';
+    var chords = L(cI, cA, cB, cC, cK);
+
+    // A: motif, warm answer, motif sequenced up to ii, soaring cadence
+    var mA = L('G4 C5 E5 G5:4 F5 E5:4', 'D5 E5 C5 A4 C5:8', 'A5:4 G5:2 F5:2 E5:4 D5:2 C5:2', 'B4:4 D5:2 E5:2 G5:4 E5:2 C#5:2',
+      'A4 D5 F5 A5:4 G5 F5:4', 'E5 F5 D5 B4 D5:8', 'B5:6 A5:2 G5:4 E5:4', 'D5:6 F5:2 E5:4 G5:4');
+    // B: new long-note theme, same rhythm each bar so it is easy to sing
+    var mB = L('A5:6 G5:2 A5:4 C6:4', 'B5:6 A5:2 G5:8', 'G5:6 F#5:2 G5:4 B5:4', 'A5:6 G5:2 E5:8',
+      'F5:6 E5:2 F5:4 A5:4', 'Bb5:6 A5:2 G5:4 E5:4', 'D5:4 F5:4 A5:8', 'G5:4 A5:4 E5:4 C#5:4');
+    // climax: A section a whole tone up, peak on the final rising arpeggio
+    var mC = L(tp(mA.split(' | ').slice(0, 6).join(' | '), 2), 'D6:6 B5:2 A5:4 G5:2 E5:2', 'D5 F#5 A5 D6:10');
+    var mK = L('E5 F#5 D5 B4 D5:8', 'E5 F#5 D5 Bb4 D5:8', 'A4 D5 F#5 A5:10', 'G5:8 F5:8');
+
+    var flute = L(R(2), mA, R(16), mK);
+    var ssg = L(R(10), mB, mC, R(4));
+    var brass = L(R(14), 'D5:6 C5:2 D5:4 F5:4', 'G5:6 F5:2 E5:4 C5:4', 'Bb4:4 D5:4 F5:8', 'D5:4 E5:4 C#5:4 A4:4',
+      tp(mC, -12), R(4));
+    var bellm = L('r:8 D5 E5 C5 A4', 'C5:8 r:8', 'r:16', 'r:10 E5 G5 C6', R(3), 'r:10 F5 G5 B5', R(2), R(16),
+      'r:10 F#5 A5 D6', 'r:10 G5 Bb5 D6', R(2));
+
+    var fb = L('R:16', 'R:16', rep('R:6 R:2 R:4 5:2 A:2', 8), rep('R:4 R:2 R:2 5:4 R:2 A:2', 8), R(8), rep('R:8 R:8', 4));
+    var slap = L(R(18), rep('R:2 R:1 O:1 r:2 R:2 R:2 R:1 O:1 5:2 A:2', 7), 'R:2 r:2 R:1 r:1 R:2 O:8', R(4));
+    var arp = L(rep('1 2 3 4 5 4 3 2', 18), R(8), rep('1 2 3 4 5 4 3 2', 4));
+    var epc = L(R(18), rep('x:4 x:2 x:2 x:4 x:4', 7), 'x:16', R(4));
+    var str1 = padLine(chords, 'x:16', 'x:8 x:8');
+    var str2 = L(R(10), padLine(L(cB, cC), 'x:16', 'x:8 x:8'), R(4));
+
+    window.SONG_OVERRIDES.ending = {
+      name: 'Words at Low Tide (Ending Theme)', tempo: 84, tr: -2, spb: 16, bars: 30,
+      echo: { beats: 0.75, fb: 0.34, wet: 0.3 },
+      chords: chords,
+      ch: [
+        { type: 'mel', inst: 'flute', vol: 0.95, pan: 0.08, send: 0.4, gate: 0.95, line: flute },
+        { type: 'mel', inst: 'ssg', vol: 0.85, pan: 0.12, send: 0.42, line: ssg },
+        { type: 'mel', inst: 'brass', vol: 0.5, pan: -0.22, send: 0.16, line: brass },
+        { type: 'mel', inst: 'bell', vol: 0.38, pan: 0.4, send: 0.5, line: bellm },
+        { type: 'arp', inst: 'ep', vol: 0.4, lo: 55, pan: -0.3, send: 0.28, gate: 1.8, line: arp },
+        { type: 'comp', inst: 'ep', vol: 0.45, lo: 53, pan: -0.3, send: 0.2, gate: 0.9, line: epc },
+        { type: 'bass', inst: 'fbass', vol: 0.6, line: fb },
+        { type: 'bass', inst: 'a_slap', vol: 0.7, line: slap },
+        { type: 'comp', inst: 'strings', vol: 0.4, lo: 57, pan: 0.3, gate: 1.02, line: str1 },
+        { type: 'comp', inst: 'strings', vol: 0.32, lo: 67, pan: -0.15, gate: 1.02, line: str2 },
+        { type: 'drums', vol: 0.72, seq: 'NN' + 'LLLLLLLF' + 'HHHHHHHB' + 'CGGGCGGX' + 'RRRN',
+          pats: {
+            N: {},
+            L: { k: 'g.........g.....', b: '........g.......', z: '..g...g...g...g.' },
+            F: { k: 'x.........x.....', b: '........x.......', m: '............xx..', t: '..............xx' },
+            H: { k: 'x.....x...x.....', s: '........x.......', h: 'x.x.x.x.x.x.x.x.' },
+            B: { k: 'x.....x...x.....', s: '........x.g.xxXX', h: 'x.x.x.x.x.......' },
+            G: { k: 'x.....x...x.....', s: '........x.......', p: '........x.......', h: 'X.x.X.x.X.x.X.x.', o: '..............x.' },
+            C: { k: 'x.....x...x.....', s: '........x.......', p: '........x.......', h: '..x.X.x.X.x.X.x.', o: '..............x.', c: 'x...............' },
+            X: { k: 'x.....x...x.....', s: '........x.......', c: 'x...............', m: '............x...', t: '..............x.' },
+            R: { r: 'x...g...x...g...' }
+          } }
+      ]
+    };
+  })();
+
+  // =====================================================================================
+  // 3. LOWTIDE  "The Great Low Tide"   A minor -> C major (tr 0), 90 BPM, 30 bars
+  //    Hush 1-8 (glass + pad, motif hidden in minor) | Walk 9-16 (heartbeat pulse) |
+  //    Rise 17-22 (climbing arpeggios, bVI-bVII brass) | Glory 23-30 (motif in full, major)
+  // =====================================================================================
+  (function () {
+    var cH = 'Am9 | Fmaj9 | Am9 | Fmaj9 | Dm9 | Bbmaj7 | Fmaj9 | E7sus4';
+    var cW = 'Am7 | Fmaj7 | C/E | G | Am7 | Fmaj7 | Dm7 | E7sus4 E7';
+    var cR = 'Fmaj7 | G/F | Em7 | A7 | Abmaj7 | Bb6';
+    var cG = 'Cmaj7 | Am7 | Fmaj7 | G7sus4 G7 | Cmaj7 | Fmaj7 Fm6 | Dm7 G7sus4 | Cmaj9';
+    var chords = L(cH, cW, cR, cG);
+
+    var glassm = L(R(4), 'A4 D5 F5 A5:4 G5 F5:4', 'E5 F5 D5 Bb4 D5:8', 'C5:4 E5:4 G5:8', 'A4:4 B4:4 D5:8', R(21), 'r:8 G5 C6 E6:4');
+    var mW = L('E4 A4 C5 E5:4 D5 C5:4', 'B4 C5 A4 F4 A4:8', 'G4 C5 E5 G5:6 E5:4', 'D5:6 B4:2 G4:8',
+      'E4 A4 C5 E5:4 D5 C5:4', 'B4 C5 A4 F4 A4:8', 'F4 A4 D5 F5:6 E5 D5', 'E5:6 D5:2 B4:4 G#4:4');
+    var mR = L('A4 C5 F5 A5:6 E5:4', 'B4 D5 G5 B5:6 G5:4', 'G4 B4 E5 G5:6 F#5 E5', 'A4 C#5 E5 G5:6 E5:4',
+      'C5:4 Eb5:4 G5:8', 'D5:4 F5:4 G5:8');
+    var mG = L('G4 C5 E5 G5:4 F5 E5:4', 'D5 E5 C5 A4 C5:8', 'A5:6 C6:2 A5:4 E5:4', 'G5:6 F5:2 D5:8',
+      'G4 C5 E5 G5:4 A5 B5:4', 'C6:12 Ab5:2 F5:2', 'D5 E5 C5 A4 C5:8', '~:8 r:8');
+    var flute = L(R(8), mW, mR, R(8));
+    var ssg = L(R(22), mG);
+    var brass = L(R(22), tp(mG.split(' | ').slice(0, 7).join(' | '), -12), 'r:16');
+    var bhits = L(R(20), 'x:4 x:4 x:8', 'x:4 x:4 x:8', R(8));
+
+    var arpH = L(rep('2 3 4 5 4 3 2 3', 16), R(14));
+    var arp = L(R(16), rep('2 3 4 5 4 3 2 3', 6), rep('2:1 3:1 4:1 5:1 4:1 3:1 2:1 3:1 2:1 3:1 4:1 5:1 4:1 3:1 2:1 3:1', 7), '2:4 3:4 4:8');
+    var pad = padLine(chords, 'x:16', 'x:8 x:8');
+    var strings = L(R(16), padLine(L(cR, cG), 'x:16', 'x:8 x:8'));
+    var epc = L(R(22), rep('x:3 x:3 r:2 x:3 x:3 r:2', 7), 'x:16');
+    var fb = L(R(8), rep('R:3 R:1 r:4 R:3 R:1 r:4', 8), rep('R:2 R:2 O:2 R:2 R:2 R:2 O:2 A:2', 6), R(7), 'R:16');
+    var slap = L(R(22), rep('R:3 R:1 O:2 R:2 R:3 R:1 O:2 A:2', 7), 'r:16');
+
+    window.SONG_OVERRIDES.lowtide = {
+      name: 'The Great Low Tide', tempo: 90, tr: 0, spb: 16, bars: 30,
+      echo: { beats: 0.75, fb: 0.4, wet: 0.34 },
+      chords: chords,
+      ch: [
+        { type: 'mel', inst: 'a_glass', vol: 0.6, pan: 0.15, send: 0.55, line: glassm },
+        { type: 'mel', inst: 'flute', vol: 0.9, pan: 0.08, send: 0.4, gate: 0.95, line: flute },
+        { type: 'mel', inst: 'ssg', vol: 0.85, pan: 0.12, send: 0.42, line: ssg },
+        { type: 'mel', inst: 'brass', vol: 0.5, pan: -0.22, send: 0.16, line: brass },
+        { type: 'comp', inst: 'brass', vol: 0.24, lo: 55, pan: -0.1, send: 0.2, gate: 0.95, line: bhits },
+        { type: 'arp', inst: 'a_glass', vol: 0.26, lo: 69, pan: -0.35, send: 0.5, line: arpH },
+        { type: 'arp', inst: 'a_glass', vol: 0.4, lo: 69, pan: -0.35, send: 0.5, line: arp },
+        { type: 'comp', inst: 'a_pad', vol: 0.45, lo: 55, pan: 0.2, gate: 1.05, line: pad },
+        { type: 'comp', inst: 'strings', vol: 0.45, lo: 58, pan: 0.3, gate: 1.02, line: strings },
+        { type: 'comp', inst: 'ep', vol: 0.42, lo: 52, pan: -0.3, send: 0.2, gate: 0.85, line: epc },
+        { type: 'bass', inst: 'fbass', vol: 0.75, line: fb },
+        { type: 'bass', inst: 'a_slap', vol: 0.72, line: slap },
+        { type: 'drums', vol: 0.72, seq: 'NNNN' + 'DDDD' + 'HHHHHHHI' + 'RRRRSZ' + 'CGGFCGFE',
+          pats: {
+            N: {},
+            D: { z: '..g...g...g...g.' },
+            H: { k: 'x..g....x..g....', z: '..g...g...g...g.' },
+            I: { k: 'x..g....x..g....', z: '..g...g...g.....', b: '............x.x.' },
+            R: { k: 'x.......x.......', s: '........x.......', r: 'x.g.x.g.x.g.x.g.' },
+            S: { k: 'x.......x.......', s: '........x...x.x.', r: 'x.g.x.g.x.g.....', t: '..............x.' },
+            Z: { k: 'x.......x.......', s: 'g.g.g.g.g.xxxxxX', m: '..........x.....', t: '............x...' },
+            G: { k: 'x.....x.x.......', s: '....x.......x...', p: '....x.......x...', h: 'x.x.x.x.x.x.x.x.', o: '..............x.' },
+            C: { k: 'x.....x.x.......', s: '....x.......x...', p: '....x.......x...', h: '..x.x.x.x.x.x.x.', o: '..............x.', c: 'x...............' },
+            F: { k: 'x.....x.x.......', s: '....x.......x.xx', m: '........xx......', t: '..........xx....', h: 'x.x.x.x.........' },
+            E: { k: 'x...............', c: 'x...............', r: '....g...g...g...' }
+          } }
+      ]
+    };
+  })();
+})();
 
 </script>
 <script>/* ===== ost_b.js ===== */
-// OST overrides (b)
+// OST overrides (b): town / night / radio.  All melodies original.
+// Shared Minamo motif (C major): G4 C5 E5 G5:4 F5 E5 | D5 E5 C5 A4 C5:8 -- quoted (transformed) in town's B section.
+(function () {
+  'use strict';
+  window.SONG_OVERRIDES = window.SONG_OVERRIDES || {};
+  window.PATCH_OVERRIDES = window.PATCH_OVERRIDES || {};
+  var P = window.PATCH_OVERRIDES, S = window.SONG_OVERRIDES;
+
+  function L() { return Array.prototype.slice.call(arguments).join(' | '); }
+  function rests(n) { var a = []; for (var i = 0; i < n; i++) a.push('r:16'); return a.join(' | '); }
+  function rep(bar, n) { var a = []; for (var i = 0; i < n; i++) a.push(bar); return a.join(' | '); }
+  // build a per-bar line from the chord string: pats[k] is used for bars with k chords
+  function byChords(chords, pats) {
+    return chords.split('|').map(function (b) {
+      var k = b.trim().split(/\s+/).filter(Boolean).length;
+      return pats[k] || pats[1];
+    }).join(' | ');
+  }
+
+  // ---------------------------------------------------------------- patches
+  // punchy slap bass with a bright "pop" partial
+  P.b_slap = { a: 0.002, d: 0.3, s: 0.45, r: 0.06, lvl: 0.95,
+    ops: [{ cr: 1, mr: 1, i0: 5.2, i1: 1.0, id: 0.045 }, { cr: 1, mr: 2, i0: 3.0, i1: 0, id: 0.012, lvl: 0.22 }] };
+  // warm Rhodes-style EP for leads (a little longer body, softer tine)
+  P.b_ep = { a: 0.003, d: 1.8, s: 0.22, r: 0.35, lvl: 0.45, vib: { rate: 4.6, depth: 5, delay: 0.35 },
+    ops: [{ cr: 1, mr: 1, i0: 1.4, i1: 0.28, id: 0.4 }, { cr: 1, mr: 14, i0: 0.8, i1: 0, id: 0.03, lvl: 0.26 }] };
+  // vibraphone-ish mallet
+  P.b_vibe = { a: 0.002, d: 2.0, s: 0, r: 0.5, lvl: 0.38, vib: { rate: 5.5, depth: 6, delay: 0.05 },
+    ops: [{ cr: 1, mr: 4, i0: 0.9, i1: 0.05, id: 0.15 }, { cr: 4, lvl: 0.06 }] };
+  // short FM brass stab
+  P.b_stab = { a: 0.012, d: 0.2, s: 0.55, r: 0.08, lvl: 0.42,
+    ops: [{ cr: 1, mr: 1, i0: 0.5, ip: 3.2, ia: 0.03, i1: 1.7, id: 0.1, det: 5 },
+      { cr: 1, mr: 1, i0: 0.5, ip: 2.8, ia: 0.03, i1: 1.4, id: 0.1, det: -6, lvl: 0.7 }] };
+
+  // =====================================================================================
+  // TOWN - "Ripples Round Every Corner". Written in C, played in A major (tr -3). 126 BPM, light 16th swing.
+  // Form (32 bars): A (hook) | A' (hook again, cycles into F) | B (lighter, in F -> Bb, Minamo motif) | A'' + turnaround
+  // =====================================================================================
+  (function () {
+    var cA = 'Cmaj7 | E7/B | Am7 | C7/G | Fmaj7 | Fm6 | Em7 A7 | Dm7 G7';
+    var cA2 = 'Cmaj7 | E7/B | Am7 | C7/G | Fmaj7 | Em7 | Am7 D7 | Gm7 C7';
+    var cB = 'Fmaj7 | Gm7 C7 | Am7 Dm7 | Cm7 F7 | Bbmaj7 | Ebmaj7:8 Bm7b5:4 E7:4 | Am7 D7 | Dm7:8 G7sus4:4 G7:4';
+    var chords = L(cA, cA2, cB, cA);
+
+    // the hook: a chromatic "bounce" (E-D#-E-G) answered by a falling third, then sequenced
+    var h1 = 'E5:3 D#5:1 E5:2 G5:2 r:1 A5:1 G5:2 E5:2 C5:2';
+    var h2 = 'D5:3 B4:1 G#4:2 B4:2 E5:3 r:5';
+    var h3 = 'C5:3 B4:1 C5:2 E5:2 r:1 G5:1 A5:2 C6:2 A5:2';
+    var h4 = 'G5:3 E5:1 Bb4:2 C5:2 E5:3 r:5';
+    var a5 = 'A5:2 r:1 A5:1 G5:2 A5:2 C6:3 A5:1 F5:2 E5:2';
+    var a6 = 'Ab5:2 r:1 Ab5:1 G5:2 Ab5:2 D6:3 Ab5:1 F5:2 D5:2';
+    var a7 = 'G5:3 E5:1 r:1 B4:1 D5:2 C#5:3 E5:1 r:1 G5:1 A5:2';
+    var a8 = 'F5:3 E5:1 D5:2 A4:2 B4:2 D5:2 G5:4';
+    var mA = L(h1, h2, h3, h4, a5, a6, a7, a8);
+    var mA2 = L(h1, h2, h3, h4, a5,
+      'G5:2 r:1 G5:1 F#5:2 G5:2 B5:3 G5:1 E5:2 D5:2',
+      'C5:2 E5:2 A5:3 G5:1 F#5:2 A5:2 C6:4',
+      'Bb5:3 A5:1 G5:2 D5:2 E5:2 G5:2 C6:4');
+    var mA3 = L(h1, h2, h3, h4, a5, a6, a7, 'F5:2 A5:2 C6:2 B5:1 A5:1 G5:2 F5:2 D5:2 D#5:2');
+    // B: the Minamo motif in F, then in Bb, with shifted rhythm and new endings
+    var mB = L('C5:2 F5:2 A5:2 C6:7 Bb5:1 A5:2', 'G5:2 A5:2 F5:2 D5:2 E5:8',
+      'E5:6 D5:2 C5:2 D5:2 F5:4', 'Eb5:6 D5:2 C5:4 A4:4',
+      'F4:2 Bb4:2 D5:2 F5:7 Eb5:1 D5:2', 'C5:2 D5:2 Bb4:2 G4:2 A4:4 G#4:4',
+      'A4:2 C5:2 E5:2 A5:6 F#5:2 A5:2', 'F5:2 E5:2 D5:2 A4:2 C5:4 B4:2 D5:1 D#5:1');
+    // brass answers in the gaps of the hook bars
+    var resp = L('r:16', 'r:10 B4:1 D5:1 r:1 E5:1 G#5:2', 'r:16', 'r:10 C5:1 E5:1 r:1 G5:1 Bb5:2', rests(3), 'r:12 A5:1 r:1 B5:2');
+    var resp2 = resp.replace('r:12 A5:1 r:1 B5:2', 'r:12 G5:1 r:1 Bb5:2');
+    var brass = L(resp, resp2, rests(8), resp);
+
+    var bA = byChords(chords.split('|').slice(0, 16).join('|'), { 1: 'R:2 r:1 R:1 O:2 R:2 5:2 r:1 5:1 O:2 A:2', 2: 'R:2 r:1 R:1 O:2 A:2 R:2 r:1 R:1 O:2 A:2' });
+    var bB = byChords(cB, { 1: 'R:4 3:4 5:4 A:4', 2: 'R:4 A:4 R:4 A:4', 3: 'R:4 A:4 R:4 A:4' });
+    var bA3 = byChords(cA, { 1: 'R:2 r:1 R:1 O:2 R:2 5:2 r:1 5:1 O:2 A:2', 2: 'R:2 r:1 R:1 O:2 A:2 R:2 r:1 R:1 O:2 A:2' });
+    var compA = 'r:2 x:2 r:1 x:1 r:2 r:2 x:2 r:1 x:1 r:2', compB = 'x:6 r:2 r:2 x:4 r:2';
+
+    S.town = {
+      name: 'Ripples Round Every Corner', tempo: 126, tr: -3, spb: 16, bars: 32, swing: 0.14, swingUnit: 1,
+      echo: { beats: 0.75, fb: 0.25, wet: 0.2 },
+      chords: chords,
+      ch: [
+        { type: 'mel', inst: 'ssg', vol: 0.8, pan: 0.1, send: 0.3, gate: 0.72, line: L(mA, mA2, rests(8), mA3) },
+        { type: 'mel', inst: 'marimba', vol: 0.5, oct: -12, pan: -0.3, send: 0.15, line: L(rests(8), mA2, rests(8), mA3) },
+        { type: 'mel', inst: 'flute', vol: 0.85, pan: 0.05, send: 0.35, gate: 0.95, line: L(rests(16), mB, rests(8)) },
+        { type: 'mel', inst: 'bell', vol: 0.2, oct: 12, pan: 0.35, send: 0.45, line: L(rests(16), mB, rests(8)) },
+        { type: 'mel', inst: 'b_stab', vol: 0.55, pan: -0.2, send: 0.2, gate: 0.8, line: brass },
+        { type: 'bass', inst: 'b_slap', vol: 0.78, lo: 36, line: L(bA, bB, bA3) },
+        { type: 'comp', inst: 'ep', vol: 0.5, lo: 55, pan: -0.3, send: 0.15, gate: 0.7, line: L(rep(compA, 16), rep(compB, 8), rep(compA, 8)) },
+        { type: 'comp', inst: 'strings', vol: 0.3, lo: 60, pan: 0.35, gate: 1.02, line: L(rests(8), rep('x:8 x:8', 24)) },
+        { type: 'drums', vol: 0.72, seq: 'CAAAAAAFCAAAAAAGLBBBBBBHCAAAAAAF',
+          pats: {
+            A: { k: 'x.....x.x.......', s: '....x.......x...', h: 'X.x.X.x.X.x.X.x.', z: '.x.x.x.x.x.x.x.x' },
+            C: { k: 'x.....x.x.......', s: '....x.......x...', h: '..x.X.x.X.x.X.x.', c: 'x...............', g: '..........x.....' },
+            F: { k: 'x.....x.x.......', s: '....x.....x.x.xx', h: 'X.x.X.x.........', m: '........xx......', t: '............x.x.' },
+            G: { k: 'x.......x.......', s: '....x...gxgxxxxx', h: 'X.x.X.x.........', o: '......x.........' },
+            L: { k: 'x.......x.......', b: '....x.......x...', z: 'x.x.x.x.x.x.x.x.', c: 'g...............' },
+            B: { k: 'x.......x.x.....', b: '....x.......x...', z: 'x.x.x.x.x.x.x.x.', h: '..g...g...g...g.' },
+            H: { k: 'x.......x.......', b: '....x...........', s: '..........x.xxxx', m: '......x.x.......', z: 'x.x.x.x.........' }
+          } }
+      ]
+    };
+  })();
+
+  // =====================================================================================
+  // NIGHT - "Rooftop, After the Lamps". Written in C, played in Bb major (tr -2). 80 BPM, swung 8ths.
+  // Form (24 bars): A (hook) | B (bridge, modulates to Eb via Bbm7-Eb7, returns via ii-V) | A' (+ vibes, turnaround)
+  // =====================================================================================
+  (function () {
+    var cA = 'Fmaj9 | Em7 A7b9 | Dm9 | G13 | Em7 | Am9 | Fm9 Bb13 | Cmaj9:8 Bbm7:4 Eb7:4';
+    var cB = 'Abmaj9 | Gm7 C7 | Fm9 | Bb13 | Ebmaj9 | Cm9 | Am7b5 D7b9 | Gm9 C13';
+    var cA2 = 'Fmaj9 | Em7 A7b9 | Dm9 | G13 | Em7 | Am9 | Fm9 Bb13 | Cmaj9:8 Gm7:4 C13:4';
+    var chords = L(cA, cB, cA2);
+
+    // the hook: a lazy rising sixth that sighs back down, answered, then sequenced a third lower
+    var core = L('A4:2 C5:2 A5:6 G5:2 E5:4', 'r:2 G5:1 F5:1 E5:2 D5:2 C#5:6 r:2',
+      'F4:2 A4:2 F5:6 E5:2 C5:4', 'r:2 F5:1 E5:1 D5:2 C5:2 B4:6 r:2',
+      'r:2 B4:1 D5:1 G5:3 B5:5 A5:2 G5:2', 'A5:3 G5:1 E5:2 C5:2 D5:2 E5:2 G5:4',
+      'Ab5:3 G5:1 F5:2 C5:2 D5:4 Ab5:4');
+    var mA = L(core, 'E5:2 D5:2 E5:4 Db5:3 F5:1 G5:4');
+    var mA2 = L(core, 'E5:2 D5:2 E5:4 D5:3 F5:1 Bb4:4');
+    var mB = L('r:3 Eb5:1 F5:2 G5:2 Ab5:3 G5:1 Eb5:4', 'D5:3 Eb5:1 F5:2 G5:2 E5:4 C5:2 Bb4:2',
+      'r:3 Ab4:1 C5:2 Eb5:2 G5:4 F5:2 Eb5:2', 'D5:6 F5:2 Ab5:4 G5:4',
+      'G5:3 F5:1 G5:2 Bb5:2 D6:4 C6:2 Bb5:2', 'D6:2 C6:2 Bb5:2 G5:6 Eb5:4',
+      'Eb5:3 D5:1 C5:2 A4:2 F#5:4 Eb5:4', 'F5:3 D5:1 A5:4 G5:3 E5:1 r:4');
+
+    var bass = byChords(chords, { 1: 'R:6 5:2 O:4 r:2 A:2', 2: 'R:6 A:2 R:6 A:2', 3: 'R:6 A:2 R:4 R:2 A:2' });
+
+    S.night = {
+      name: 'Rooftop, After the Lamps', tempo: 80, tr: -2, spb: 16, bars: 24, swing: 0.42, swingUnit: 2,
+      echo: { beats: 0.75, fb: 0.36, wet: 0.32 },
+      chords: chords,
+      ch: [
+        { type: 'mel', inst: 'b_ep', vol: 1.25, pan: 0.12, send: 0.45, gate: 1.0, line: L(mA, mB, mA2) },
+        { type: 'mel', inst: 'b_vibe', vol: 0.3, oct: 12, pan: -0.3, send: 0.55, line: L(rests(16), mA2) },
+        { type: 'mel', inst: 'flute', vol: 0.4, oct: -12, pan: -0.25, send: 0.4, gate: 0.95, line: L(rests(8), mB, rests(8)) },
+        { type: 'bass', inst: 'fbass', vol: 0.82, lo: 36, line: bass },
+        { type: 'comp', inst: 'ep', vol: 0.42, lo: 52, pan: -0.3, send: 0.25, gate: 0.9, line: 'x:6 r:2 x:6 r:2' },
+        { type: 'comp', inst: 'strings', vol: 0.32, lo: 58, pan: 0.3, gate: 1.02, line: 'x:8 x:8' },
+        { type: 'drums', vol: 0.55, seq: 'AAAAAAAF',
+          pats: {
+            A: { k: 'x.........g.....', b: '....x.......x...', r: 'x...x.x.x...x.x.', h: '....g.......g...' },
+            F: { k: 'x.........g.....', b: '....x.......x.gx', r: 'x...x.x.x...x...', m: '..........g.....' }
+          } }
+      ]
+    };
+  })();
+
+  // =====================================================================================
+  // RADIO - "Radio Minamo, 88.9 Underwater". Written in A dorian, played in G minor (tr -2). 96 BPM, lazy 16th swing.
+  // Form (24 bars): A (jingle hook over Am9-D9 vamp) | A' (hook again, to G13) | B (call & response bridge, bII7-i)
+  // =====================================================================================
+  (function () {
+    var cA = 'Am9 | D9 | Am9 | D9 | Fmaj7 | Em7 A7 | Dm9 | E7sus4 E7#9';
+    var cA2 = 'Am9 | D9 | Am9 | D9 | Fmaj7 | Em7 A7 | Dm9 | G13';
+    var cB = 'Cmaj9 | Bm7b5 E7 | Am9 | Gm7 C9 | Fmaj9 | Fm9 Bb13 | Am9 A7 | Dm9 E7#9';
+    var chords = L(cA, cA2, cB);
+
+    // jingle: "Ra-di-o ... Mi-na-MO!" then a cheeky answer
+    var j1 = 'A4:1 C5:1 E5:2 r:2 G5:1 E5:1 A5:4 r:2 G5:1 A5:1';
+    var j2 = 'C6:2 A5:1 F#5:1 r:1 E5:1 D5:2 r:2 E5:1 F#5:1 A5:2 r:2';
+    var j4 = 'C6:2 A5:1 F#5:1 r:1 E5:1 D5:1 C5:1 r:2 A4:1 C5:1 D5:4';
+    var r5 = 'r:2 A5:1 G5:1 A5:2 C6:2 r:1 B5:1 A5:2 E5:4';
+    var r6 = 'G5:2 r:1 E5:1 G5:2 B5:2 A5:3 G5:1 E5:2 C#5:2';
+    var r7 = 'D5:1 E5:1 F5:2 r:1 A5:3 C6:2 A5:1 F5:1 r:2 E5:2';
+    var mA = L(j1, j2, j1, j4, r5, r6, r7, 'D5:2 r:1 E5:1 A5:2 r:2 G#5:2 r:1 G5:1 E5:2 D5:2');
+    var mA2 = L(j1, j2, j1, j4, r5, r6, r7, 'F5:2 r:1 G5:1 B5:2 r:2 A5:2 r:1 G5:1 E5:2 D5:2');
+    var mB = L('E5:1 G5:1 B5:2 r:1 A5:1 G5:2 r:8', 'D5:1 F5:1 A5:2 r:1 F5:1 D5:2 r:8',
+      'C5:1 E5:1 G5:2 r:1 B5:1 A5:2 r:8', 'Bb4:1 D5:1 F5:2 r:1 A5:1 G5:2 E5:1 F5:1 G5:2 Bb5:2 A5:2',
+      'A5:4 G5:2 E5:2 r:2 C5:1 E5:1 G5:4', 'Ab5:4 G5:2 Eb5:2 r:2 D5:1 F5:1 Ab5:4',
+      'G5:3 E5:1 C5:2 A4:2 C#5:2 E5:2 G5:2 Bb5:2', 'A5:2 F5:1 E5:1 D5:2 C5:2 B4:2 G#4:2 G5:2 r:2');
+    // brass: punches at the ends of A phrases, answers in the bridge
+    var brA = L(rests(7), 'r:12 G#4:1 r:1 B4:2');
+    var brA2 = L(rests(7), 'r:12 B4:1 r:1 D5:2');
+    var brB = L('r:8 D5:1 r:1 E5:1 r:1 G5:2 r:2', 'r:8 G#4:1 r:1 B4:1 r:1 D5:2 r:2', 'r:8 E5:1 r:1 G5:1 r:1 A5:2 r:2', rests(5));
+
+    var grooveA = { 1: 'R:3 R:1 r:2 O:1 R:1 r:2 7:1 O:1 r:1 5:1 3:1 A:1', 2: 'R:3 R:1 r:2 O:1 A:1 R:3 R:1 r:2 O:1 A:1' };
+    var grooveB = { 1: 'R:2 r:1 O:1 r:2 R:1 O:1 r:2 5:2 7:2 A:2', 2: 'R:3 R:1 r:2 O:1 A:1 R:3 R:1 r:2 O:1 A:1' };
+    var bass = L(byChords(L(cA, cA2), grooveA), byChords(cB, grooveB));
+
+    S.radio = {
+      name: 'Radio Minamo, 88.9 Underwater', tempo: 96, tr: -2, spb: 16, bars: 24, swing: 0.2, swingUnit: 1,
+      echo: { beats: 0.75, fb: 0.3, wet: 0.24 },
+      chords: chords,
+      ch: [
+        { type: 'mel', inst: 'ssg', vol: 0.78, pan: 0.1, send: 0.32, gate: 0.8, line: L(mA, mA2, mB) },
+        { type: 'mel', inst: 'b_vibe', vol: 0.3, pan: -0.35, send: 0.4, line: L(rests(8), mA2, rests(8)) },
+        { type: 'mel', inst: 'b_stab', vol: 0.6, pan: -0.2, send: 0.2, gate: 0.8, line: L(brA, brA2, brB) },
+        { type: 'bass', inst: 'b_slap', vol: 0.85, lo: 36, line: bass },
+        { type: 'comp', inst: 'b_ep', vol: 0.55, lo: 55, pan: 0.3, send: 0.2, gate: 0.85, line: 'x:3 r:3 x:1 r:3 x:2 r:4' },
+        { type: 'comp', inst: 'strings', vol: 0.22, lo: 60, pan: -0.3, gate: 1.02, line: 'x:16' },
+        { type: 'drums', vol: 0.78, seq: 'CAAAAAAFAAAAAAAFDBBBBBBF',
+          pats: {
+            A: { k: 'x......x..x.....', s: '....x..g....x..g', h: 'x.gxx.g.x.gxx.g.' },
+            C: { k: 'x......x..x.....', s: '....x..g....x..g', h: '..gxx.g.x.gxx.g.', c: 'g...............' },
+            F: { k: 'x......x..x.....', s: '....x..g.g.gxxxx', h: 'x.gxx.g.x.g.....', o: '......x.........' },
+            D: { k: 'x......x..x.....', s: '....x..g....x..g', h: '..gxx.g.x.gxx.g.', o: 'x...............', z: '..x...x...x...x.' },
+            B: { k: 'x......x..x.....', s: '....x..g....x..g', h: 'x.gxx.g.x.gxx.g.', z: '..x...x...x...x.', p: '............x...' }
+          } }
+      ]
+    };
+  })();
+})();
 
 </script>
 <script>/* ===== ost_c.js ===== */
-// OST overrides (c)
+// OST overrides (c): date / tender / sad / festival.  All melodies original.
+// Shared Minamo motif (C major): G4 C5 E5 G5:4 F5 E5 | D5 E5 C5 A4 C5:8
+//  - the heart of 'tender' (stated in C, lifted to D for the climax),
+//  - quoted playfully high on the bell at the end of the B section of 'date'.
+// (The motif's first bar holds 14 steps, so it is written with a leading eighth rest: 'r G4 C5 E5 G5:4 F5 E5'.)
+(function () {
+  'use strict';
+  window.SONG_OVERRIDES = window.SONG_OVERRIDES || {};
+  window.PATCH_OVERRIDES = window.PATCH_OVERRIDES || {};
+  var S = window.SONG_OVERRIDES;
+
+  function L() { return Array.prototype.slice.call(arguments).join(' | '); }
+  function rests(n, spb) { var a = []; for (var i = 0; i < n; i++) a.push('r:' + (spb || 16)); return a.join(' | '); }
+  function rep(bar, n) { var a = []; for (var i = 0; i < n; i++) a.push(bar); return a.join(' | '); }
+  // transpose a melody line by n semitones (sharps spelling)
+  var PC = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+  var NM = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+  function shift(line, n) {
+    return line.replace(/\b([A-G])(#|b)?(\d)\b/g, function (all, l, a, o) {
+      var m = 12 * (+o + 1) + PC[l] + (a === '#' ? 1 : a === 'b' ? -1 : 0) + n;
+      return NM[m % 12] + (Math.floor(m / 12) - 1);
+    });
+  }
+
+  // =====================================================================================
+  // DATE: "Hearts Afloat" - giddy city-pop. Written in C, played in Bb (tr -2), 130 BPM, 32 bars.
+  // Form: A (hook x2) | A' (hook + borrowed iv) | B (call & response, Minamo motif tag) | A'
+  // =====================================================================================
+  (function () {
+    var hook = L('E5:1 F5:1 G5:2 C6:3 B5:3 G5:2 A5:4', 'r:2 G5:1 A5:1 C#6:3 A5:3 E5:2 G5:4',
+      'F5:1 G5:1 A5:2 D6:3 C6:3 A5:2 F5:4', 'G5:3 C6:5 B5:2 G5:1 A5:1 B5:2 D6:2');
+    var mA = L(hook, 'A5:3 G5:3 A5:2 C6:4 A5:2 G5:2', 'G#5:3 B5:3 D6:2 E6:4 D6:2 B5:2',
+      'C6:3 B5:3 A5:2 F#5:4 A5:2 C6:2', 'D6:3 C6:3 A5:2 B5:6 r:2');
+    var mA2 = L(hook, 'A5:3 G5:3 A5:2 C6:4 A5:2 G5:2', 'Ab5:3 G5:3 Ab5:2 C6:4 Ab5:2 F5:2',
+      'G5:3 E5:3 B4:2 C#5:4 E5:2 G5:2', 'F5:3 A5:3 C6:2 B5:3 G5:3 r:2');
+    var mB = L('A5:4 C6:4 E6:6 r:2', 'D6:4 B5:2 G5:2 r:8', 'G5:4 B5:4 D6:6 r:2', 'C6:4 A5:2 E5:2 r:8',
+      'F5:4 A5:4 C6:4 D6:4', 'Ab5:6 G5:2 F5:4 D6:4',
+      'r G5 C6 E6 G6:4 F6 E6', 'D6 E6 C6 A5 C6:8');           // Minamo motif, an octave up, as a wink
+    var cA = 'Cmaj7 | A7 | Dm7 | G7sus4 G7 | Fmaj7 | E7 | Am7 D7 | Dm7 G7';
+    var cA2 = 'Cmaj7 | A7 | Dm7 | G7sus4 G7 | Fmaj7 | Fm6 | Em7 A7 | Dm7 G7';
+    var cB = 'Fmaj7 | G7 | Em7 | Am7 | Dm7 | Fm6 | Cmaj7 | Dm7 G7sus4';
+    var respA = L('r:12 C5:1 D5:1 E5:2', 'r:12 C#5:1 D5:1 E5:2', 'r:12 A4:1 C5:1 D5:2', rests(5));
+    var respB = L('r:16', 'r:8 B5:1 D6:1 G6:2 F6:2 D6:2', 'r:16', 'r:8 A5:1 C6:1 E6:2 D6:2 C6:2', rests(4));
+    var counter = L('B4:16', 'C#5:16', 'C5:16', 'C5:8 B4:8', 'A4:8 C5:8', 'Ab4:8 C5:8', 'B4:8 C#5:8', 'C5:8 B4:8');
+    S.date = {
+      name: 'Hearts Afloat', tempo: 130, tr: -2, spb: 16, bars: 32, swing: 0.12, swingUnit: 1,
+      echo: { beats: 0.75, fb: 0.3, wet: 0.26 },
+      chords: L(cA, cA2, cB, cA2),
+      ch: [
+        { type: 'mel', inst: 'bell', vol: 0.95, pan: 0.12, send: 0.35, line: L(mA, mA2, mB, mA2) },
+        { type: 'mel', inst: 'ep', vol: 0.75, pan: -0.05, send: 0.2, gate: 0.85, line: L(mA, mA2, mB, mA2) },
+        { type: 'mel', inst: 'ssg', vol: 0.32, oct: -12, pan: -0.2, send: 0.3, gate: 0.7, line: L(rests(8), mA2, mB, mA2) },
+        { type: 'mel', inst: 'marimba', vol: 0.5, pan: 0.35, send: 0.25, line: L(rests(8), respA, respB, respA) },
+        { type: 'mel', inst: 'strings', vol: 0.55, pan: -0.3, send: 0.1, gate: 1.0, line: L(rests(24), counter) },
+        { type: 'bass', inst: 'bass', vol: 0.78, line: 'R:3 R:1 O:2 5:2 R:3 R:1 O:2 A:2' },
+        { type: 'comp', inst: 'ep', vol: 0.42, lo: 55, pan: -0.35, send: 0.15, gate: 0.8, line: 'r:2 x:2 r:1 x:1 r:2 r:2 x:2 r:1 x:1 r:2' },
+        { type: 'comp', inst: 'strings', vol: 0.28, lo: 60, pan: 0.3, gate: 1.02, line: 'x:8 x:8' },
+        { type: 'drums', vol: 0.72, seq: 'LLLLLLLFCAAAAAAFDHHHHHHFCAAAAAAF',
+          pats: {
+            L: { k: 'x.......x.......', s: '....x.......x...', h: '..x...x...x...x.', z: 'g.g.g.g.g.g.g.g.' },
+            A: { k: 'x.....x...x.....', s: '....x.......x...', p: '....x.......x...', h: 'x.xxx.xxx.xxx.xx', o: '..............x.' },
+            C: { k: 'x.....x...x.....', s: '....x.......x...', p: '....x.......x...', h: '..xxx.xxx.xxx.xx', c: 'x...............' },
+            H: { k: 'x..x......x.....', s: '....x.......x...', h: 'x.x.x.x.x.x.x.x.', z: '.g.g.g.g.g.g.g.g' },
+            D: { k: 'x..x......x.....', s: '....x.......x...', h: '..x.x.x.x.x.x.x.', c: 'x...............' },
+            F: { k: 'x.....x.........', s: '....x.....g.xgxx', h: 'x.x.x.x.x.x.....', m: '........x.......', t: '..........x.x...' }
+          } }
+      ]
+    };
+  })();
+
+  // =====================================================================================
+  // TENDER: "Minamo (Love Theme)". Written in C, played in A major (tr -3), climax lifts to B. 72 BPM, 24 bars.
+  // Form: A (motif + sequence, borrowed iv, 8) | B bridge (secondary dominants, bVI-bVII rising sequence, A7sus4, 8)
+  //       | A'' climax a whole step up (8) -> bVI-free pivot D | G7 back home.
+  // =====================================================================================
+  (function () {
+    var mA = L('r G4 C5 E5 G5:4 F5 E5', 'D5 E5 C5 A4 C5:8',               // the Minamo motif
+      'r A4 C5 F5 A5:4 G5 F5', 'E5 G5 D5 B4 C#5:8',                         // answered a third higher
+      'D5:4 F5 A5 C6:4 B5 A5', 'G5:6 F5 E5:4 D5 C5',
+      'A4 C5 F5 A5 Ab5:8', 'G5:6 E5 D5 C5 Bb4:4');                         // iv -> I, then C7 into the bridge
+    var mB = L('A4:4 C5 E5 A5:6 G5', 'G5:6 E5 C#5:4 E5 G5', 'F5:6 E5 D5 F5 A5 C6', 'C6:8 B5:4 G5 F5',
+      'Eb5:6 G5 C6:4 Bb5 G5', 'F5:6 A5 D6:4 C6 A5', 'G5:6 C6 E6:4 D6 C6', 'D6:4 C#6:4 A5 G5 E5 C#5');
+    var mC = L('r A4 D5 F#5 A5:4 G5 F#5', 'E5 F#5 D5 B4 D5:8',
+      'r B4 D5 G5 B5:4 A5 G5', 'F#5 A5 E5 C#5 D#5:8',
+      'E5:4 G5 B5 D6:4 C#6 B5', 'A5:4 E6:4 D6:4 C#6 B5',
+      'B4 D5 G5 B5 Bb5:8', 'A5:6 F#5 D5:4 B4:4');
+    var cA = 'Cmaj7 | Dm7 Am7 | Fmaj7 | Em7 A7 | Dm7:8 G7sus4:4 G7:4 | Em7 Am7 | Fmaj7 Fm6 | C C7';
+    var cB = 'Fmaj7 | Em7 A7 | Dm7 | G7sus4 G7 | Abmaj7 | Bbmaj7 | C | A7sus4:4 A7:12';
+    var cC = 'Dmaj7 | Em7 Bm7 | Gmaj7 | F#m7 B7 | Em7:8 A7sus4:4 A7:4 | F#m7 Bm7 | Gmaj7 Gm6 | D:8 G7sus4:4 G7:4';
+    var bellFill = L('r:16', 'r:8 E6 C6 A5:4', 'r:16', 'r:8 E6 C#6 A5:4', 'r:16', 'r:16', 'r:8 C6 Ab5 F5:4', 'r:16',
+      rests(8),
+      'r:16', 'r:8 F#6 D6 B5:4', 'r:16', 'r:8 F#6 D#6 B5:4', 'r:16', 'r:16', 'r:8 D6 Bb5 G5:4', 'r:16');
+    var counter = L('F#4:16', 'G4:8 F#4:8', 'D4:8 F#4:8', 'E4:8 D#4:8', 'D4:12 C#4:4', 'C#4:8 D4:8', 'B3:8 Bb3:8', 'A3:8 C4:4 B3:4');
+    S.tender = {
+      name: 'Minamo (Love Theme)', tempo: 72, tr: -3, spb: 16, bars: 24,
+      echo: { beats: 1, fb: 0.32, wet: 0.32 },
+      chords: L(cA, cB, cC),
+      ch: [
+        { type: 'mel', inst: 'flute', vol: 0.95, pan: 0.05, send: 0.4, gate: 0.96, line: L(mA, mB, mC) },
+        { type: 'mel', inst: 'bell', vol: 0.3, pan: 0.25, send: 0.5, line: L(mA.split(' | ').slice(0, 2).join(' | '), rests(14), mC) },
+        { type: 'mel', inst: 'bell', vol: 0.32, pan: -0.3, send: 0.55, line: bellFill },
+        { type: 'mel', inst: 'strings', vol: 0.6, pan: -0.15, send: 0.15, gate: 1.0, line: L(rests(16), counter) },
+        { type: 'arp', inst: 'ep', vol: 0.6, lo: 55, pan: -0.25, send: 0.25, gate: 2.0,
+          line: L(rep('1 2 3 4 5 4 3 2', 16), rep('1 3 4 5 6 5 4 3', 8)) },
+        { type: 'bass', inst: 'fbass', vol: 0.65, line: 'R:6 5:2 R:6 A:2' },
+        { type: 'comp', inst: 'strings', vol: 0.3, lo: 60, pan: 0.3, gate: 1.02, line: 'x:8 x:8' },
+        { type: 'comp', inst: 'strings', vol: 0.26, lo: 67, pan: -0.3, gate: 1.02, line: L(rests(8), rep('x:8 x:8', 16)) },
+        { type: 'drums', vol: 0.6, seq: 'EEEEEEEEEEEEEEERCAAAAAAA',
+          pats: {
+            E: {},
+            R: { T: '........g.g.gggg' },
+            C: { c: 'x...............', k: 'g.g.....g.g.....', b: '....g.......g...' },
+            A: { k: 'g.g.....g.g.....', b: '....g.......g...' }
+          } }
+      ]
+    };
+  })();
+
+  // =====================================================================================
+  // SAD: "When the Tide Goes Out". Written in A minor, played in G minor (tr -2), 72 BPM, 20 bars.
+  // Form: intro (EP alone, 2) | A flute over a lament bass A-G-F-E-D (8) | A' EP sings, flute echoes (7)
+  //       | coda: Dm9 -> G7sus4 -> Cadd9, the flute climbs to a hopeful high C, then the loop sinks back to Am.
+  // =====================================================================================
+  (function () {
+    var m7 = L('C5:4 B4 C5 E5:8', 'D5:4 E5 D5 B4:8', 'A4:4 C5 F5 E5:8', 'G5:6 E5 D5:4 C5:4',
+      'F5:4 E5 D5 A5:6 G5', 'F5:6 D5 E5:4 B4:4', 'C5:4 B4 C5 A5:8');
+    var mA = L(m7, 'B5:4 A5:4 G#5:2 E5:6');
+    var echo = L('r:8 C6:4 B5:2 A5:2', 'r:8 G5:4 F#5:2 E5:2', 'r:8 C6:4 A5:4', 'r:16', 'r:16', 'r:8 D6:4 B5:4', 'r:8 C6:8');
+    var coda = L('A5:6 G5 F5:4 E5:4', 'D5:4 G5:4 B5:6 A5', 'G5:4 C6:12');
+    var cA = 'Am | Em/G | Fmaj7 | Cmaj7/E | Dm7 | Bm7b5 E7 | Fmaj7';
+    S.sad = {
+      name: 'When the Tide Goes Out', tempo: 72, tr: -2, spb: 16, bars: 20,
+      echo: { beats: 0.75, fb: 0.36, wet: 0.34 },
+      chords: L('Amadd9 | Fmaj7', cA, 'E7sus4 E7', cA, 'Dm9 | G7sus4 G | Cadd9'),
+      ch: [
+        { type: 'mel', inst: 'flute', vol: 0.95, pan: 0.1, send: 0.45, gate: 0.95, line: L(rests(2), mA, echo, coda) },
+        { type: 'mel', inst: 'ep', vol: 1.1, pan: -0.05, send: 0.35, gate: 1.1, line: L(rests(10), m7, rests(3)) },
+        { type: 'mel', inst: 'bell', vol: 0.3, pan: 0.3, send: 0.6, line: L(rests(18), 'r:8 B5 D6 G6:4', 'r:8 E6:4 G6:4') },
+        { type: 'arp', inst: 'ep', vol: 0.62, lo: 55, pan: -0.25, send: 0.3, gate: 2.2, line: '1 2 3 4 5 4 3 2' },
+        { type: 'bass', inst: 'fbass', vol: 0.68, line: L(rests(2), rep('R:8 R:6 A:2', 18)) },
+        { type: 'comp', inst: 'strings', vol: 0.22, lo: 57, pan: 0.3, gate: 1.02, line: L(rests(2), rep('x:8 x:8', 8), rep('x:8 x:8', 10)) },
+        { type: 'comp', inst: 'strings', vol: 0.25, lo: 64, pan: -0.3, gate: 1.02, line: L(rests(10), rep('x:8 x:8', 10)) }
+      ]
+    };
+  })();
+
+  // =====================================================================================
+  // FESTIVAL: "Lantern Night Matsuri". Written in C (major pentatonic), played in D (tr +2), 144 BPM, 32 bars.
+  // Form: A (shakuhachi hook x2, koto answers) | A' (koto doubles, EP skank) | B city-pop break (brass + koto,
+  //       shakuhachi answers, bVII Bb6 and F/G) | A'
+  // =====================================================================================
+  (function () {
+    var hook = L('A5:2 G5:1 A5:1 C6:3 A5:3 G5:2 E5:2 G5:2', 'A5:3 C6:3 D6:2 E6:4 D6:2 C6:2');
+    var mA = L(hook, 'C6:2 A5:1 C6:1 D6:3 C6:3 A5:2 G5:2 A5:2', 'G5:4 A5:2 C6:2 D6:6 r:2',
+      'A5:2 G5:1 A5:1 C6:3 A5:3 G5:2 E5:2 G5:2', 'A5:3 C6:3 E6:2 D6:4 C6:2 A5:2',
+      'D6:3 C6:3 A5:2 G5:3 A5:3 C6:2', 'E6:2 D6:2 C6:4 r:8');
+    var mB = L('C6:3 A5:3 C6:2 r:2 A5:1 C6:1 D6:2 E6:2', 'D6:3 B5:3 G5:2 r:2 G5:1 A5:1 B5:2 D6:2',
+      'E6:3 D6:3 B5:2 G5:4 E5:4', 'A5:3 G5:3 E5:2 A5:8', 'D6:3 C6:3 A5:2 F5:4 A5:4',
+      'F5:3 G5:3 Bb5:2 D6:4 C6:2 Bb5:2', 'C6:4 A5:2 C6:2 D6:8', 'r:4 G5:1 A5:1 C6:2 D6:4 B5:4');
+    var shakuB = L(rests(3), 'r:8 E6:2 D6:2 C6:2 A5:2', rests(2), 'r:8 C6:2 A5:2 G5:4', 'r:16');
+    var resp = 'G4:1 A4:1 C5:2 D5:2 F5:2';
+    var kotoA = L(rests(7), 'r:8 ' + resp);
+    var kotoA2 = L(shift(mA, -12).split(' | ').slice(0, 7).join(' | '), 'E5:2 D5:2 C5:4 ' + resp);
+    var cA = 'C6 | Am7 | Fmaj7 | G7sus4 G | C6 | Am7 | Dm7 G7sus4 | C6 G7sus4';
+    var cB = 'Fmaj7 | G6 | Em7 | Am7 | Dm7 | Bb6 | F/G | G7sus4 G';
+    S.festival = {
+      name: 'Lantern Night Matsuri', tempo: 144, tr: 2, spb: 16, bars: 32,
+      echo: { beats: 0.75, fb: 0.25, wet: 0.2 },
+      chords: L(cA, cA, cB, cA),
+      ch: [
+        { type: 'mel', inst: 'shaku', vol: 0.95, pan: 0.1, send: 0.3, line: L(mA, mA, shakuB, mA) },
+        { type: 'mel', inst: 'koto', vol: 0.6, pan: -0.3, send: 0.15, line: L(kotoA, kotoA2, mB, kotoA2) },
+        { type: 'mel', inst: 'brass', vol: 0.42, oct: -12, pan: 0.25, send: 0.15, line: L(rests(16), mB, rests(8)) },
+        { type: 'arp', inst: 'koto', vol: 0.36, lo: 60, pan: 0.35, send: 0.2, gate: 1.4, line: '1 4 3 4 2 4 3 5' },
+        { type: 'bass', inst: 'bass', vol: 0.78, line: 'R:2 r:1 R:1 O:2 R:2 R:2 r:1 R:1 O:2 A:2' },
+        { type: 'comp', inst: 'ep', vol: 0.4, lo: 57, pan: -0.15, send: 0.15, gate: 0.8,
+          line: L(rests(8), rep('r:2 x:2 r:2 x:1 x:1 r:2 x:2 r:2 x:2', 24)) },
+        { type: 'comp', inst: 'strings', vol: 0.22, lo: 60, pan: 0.2, gate: 1.02, line: 'x:8 x:8' },
+        { type: 'drums', vol: 0.82, seq: 'CAAAAAAFCAAAAAAFDBBBBBBFCAAAAAAF',
+          pats: {
+            A: { T: 'X.....x.X.....x.', S: 'x.x.x.xxx.x.x.xx', g: '..x...x...x...x.', p: '....x.......x...' },
+            C: { T: 'X.....x.X.....x.', S: 'x.x.x.xxx.x.x.xx', g: '..x...x...x...x.', p: '....x.......x...', c: 'x...............' },
+            B: { k: 'x.....x...x.....', s: '....x.......x...', h: 'x.xxx.xxx.xxx.xx', g: '..x...x...x...x.', T: 'X...............' },
+            D: { k: 'x.....x...x.....', s: '....x.......x...', h: '..xxx.xxx.xxx.xx', g: '..x...x...x...x.', T: 'X...............', c: 'x...............' },
+            F: { T: 'X...X...XxXxXXXX', S: 'xxxxxxxxxxxxxxxx', g: '..x...x...x...x.' }
+          } }
+      ]
+    };
+  })();
+})();
 
 </script>
 <script>/* ===== ost_d.js ===== */
-// OST overrides (d)
+// OST overrides (d): 'tension' (replacement) and 'rival' (new). All melodies original.
+(function () {
+  'use strict';
+  function L() { return Array.prototype.slice.call(arguments).join(' | '); }
+  function rep(bar, n) { var a = []; for (var i = 0; i < n; i++) a.push(bar); return a.join(' | '); }
+  function rests(n) { return rep('r:16', n); }
+
+  // ---------------------------------------------------------------- patches
+  window.PATCH_OVERRIDES = window.PATCH_OVERRIDES || {};
+  var P = window.PATCH_OVERRIDES;
+  // slap bass: hard thumb transient (fast-decaying high index + 2:1 pop), short body
+  P.d_slap = { a: 0.001, d: 0.22, s: 0.42, r: 0.05, lvl: 0.95,
+    ops: [{ cr: 1, mr: 1, i0: 7, i1: 1.0, id: 0.035 }, { cr: 1, mr: 2, i0: 3, i1: 0, id: 0.012, lvl: 0.35 }, { cr: 2, lvl: 0.1 }] };
+  // orchestra-hit-ish stab: detuned brass pair + octave above + octave below + noise burst
+  P.d_hit = { a: 0.002, d: 0.32, s: 0.06, r: 0.12, lvl: 0.2, breath: 0.3,
+    ops: [{ cr: 1, mr: 1, i0: 5, i1: 0.6, id: 0.08, det: 9 }, { cr: 1, mr: 1, i0: 5, i1: 0.6, id: 0.08, det: -9 },
+      { cr: 2, mr: 1, i0: 3, i1: 0.2, id: 0.06, lvl: 0.5 }, { cr: 0.5, mr: 1, i0: 2, i1: 0.3, id: 0.1, lvl: 0.7 }] };
+  // bold FM lead brass, quick bite
+  P.d_lead = { a: 0.012, d: 0.3, s: 0.8, r: 0.1, lvl: 0.45, vib: { rate: 5.5, depth: 12, delay: 0.2 },
+    ops: [{ cr: 1, mr: 1, i0: 1.0, ip: 3.6, ia: 0.04, i1: 2.2, id: 0.2, det: 5 },
+      { cr: 1, mr: 1, i0: 1.0, ip: 3.0, ia: 0.04, i1: 1.8, id: 0.2, det: -6, lvl: 0.7 }] };
+  // menacing low brass with a sub-octave
+  P.d_lowbrass = { a: 0.02, d: 0.5, s: 0.8, r: 0.12, lvl: 0.48,
+    ops: [{ cr: 1, mr: 1, i0: 1.2, ip: 3.2, ia: 0.06, i1: 2.4, id: 0.3, det: 4 },
+      { cr: 1, mr: 1, i0: 1.0, ip: 2.5, ia: 0.06, i1: 1.8, id: 0.3, det: -5, lvl: 0.7 }, { cr: 0.5, lvl: 0.3 }] };
+  // short brass comp stab
+  P.d_stab = { a: 0.008, d: 0.18, s: 0.3, r: 0.07, lvl: 0.4,
+    ops: [{ cr: 1, mr: 1, i0: 1.0, ip: 3.4, ia: 0.025, i1: 1.4, id: 0.1, det: 6 }, { cr: 1, mr: 1, i0: 1.0, ip: 2.8, ia: 0.025, i1: 1.2, id: 0.1, det: -6, lvl: 0.7 }] };
+  // sassy SSG square that scoops up into every note (rival #2)
+  P.d_sass = { a: 0.004, d: 0.3, s: 0.72, r: 0.06, lvl: 0.2, bend: -60, vib: { rate: 6.2, depth: 22, delay: 0.16 }, ops: [{ cr: 1, wave: 'square' }] };
+
+  window.SONG_OVERRIDES = window.SONG_OVERRIDES || {};
+
+  // ================================================================ TENSION
+  // "Undertow": D minor, 136 BPM, 32 bars. Intro riff (4) | A hook (8) | B chromatic climb (8) | C defiant release (8) | turnaround (4)
+  (function () {
+    var chords = L('Dm | Dm | Dm | A7',
+      'Dm | Bb | Gm | A7 | Dm | Bb | Em7b5 | A7b9',
+      'Gm | A7 | Bb | Bdim7 | C | C#dim7 | Dm | A7',
+      'Bbmaj7 | C | Am7 | Dm | Gm7 | C | F | A7',
+      'Bb | Gm | Eb | A7b9');
+    var hook = 'D5:1 r:1 D5:1 r:1 F5:2 A5:3 G#5:1 A5:2 r:2 D6:2';
+    var mel = L(
+      // intro: high answers in the riff's gaps
+      'r:16', 'r:8 A5:1 r:1 A5:1 r:1 D6:4', 'r:16', 'r:8 G5:1 r:1 A5:1 r:1 Bb5:2 C#6:2',
+      // A
+      hook, 'C6:3 Bb5:3 A5:2 F5:4 r:2 D5:2',
+      'D5:1 r:1 D5:1 r:1 G5:2 Bb5:3 A5:1 Bb5:2 r:2 D6:2', 'E6:3 D6:3 C#6:2 A5:4 G5:2 E5:2',
+      hook, 'C6:3 Bb5:3 A5:2 Bb5:2 C6:2 D6:4',
+      'E6:3 D6:3 Bb5:2 G5:4 E5:2 G5:2', 'A5:1 r:1 A5:1 r:1 Bb5:2 A5:2 G5:2 F5:2 E5:2 C#5:2',
+      // B: stabbing sequence riding the chromatic bass
+      'G5:1 r:1 G5:1 r:1 Bb5:2 D5:2 r:2 G5:2 A5:2 Bb5:2',
+      'A5:1 r:1 A5:1 r:1 C#6:2 E5:2 r:2 A5:2 Bb5:2 C#6:2',
+      'Bb5:1 r:1 Bb5:1 r:1 D6:2 F5:2 r:2 Bb5:2 C6:2 D6:2',
+      'B5:1 r:1 B5:1 r:1 D6:2 F5:2 r:2 Ab5:2 B5:2 D6:2',
+      'C6:1 r:1 C6:1 r:1 E6:2 G5:2 r:2 C6:2 D6:2 E6:2',
+      'C#6:1 r:1 C#6:1 r:1 E6:2 G5:2 r:2 Bb5:2 C#6:2 E6:2',
+      'F6:4 E6:2 D6:2 A5:4 r:2 D6:2', 'C#6:2 r:2 E6:2 r:2 A5:1 r:1 A5:1 r:1 G5:2 C#5:2',
+      // C: broad, defiant release in the relative major
+      'D6:6 C6:2 A5:4 F5:4', 'E6:6 D6:2 C6:4 G5:4', 'C6:6 A5:2 E5:4 G5:4', 'F5:3 E5:3 D5:2 A5:8',
+      'Bb5:6 A5:2 G5:4 D6:4', 'C6:3 Bb5:3 G5:2 E5:4 C6:4', 'A5:6 C6:2 F6:4 E6:2 D6:2', 'C#6:4 E6:4 A5:2 G5:2 E5:2 C#5:2',
+      // turnaround
+      'D5:1 r:1 D5:1 r:1 F5:2 Bb5:3 A5:1 Bb5:2 r:2 F5:2',
+      'D5:1 r:1 D5:1 r:1 G5:2 Bb5:3 A5:1 G5:2 r:2 D5:2',
+      'Eb5:1 r:1 Eb5:1 r:1 G5:2 Bb5:3 A5:1 Bb5:2 r:2 G5:2',
+      'E5:2 r:2 F5:2 r:2 G5:2 r:2 Bb5:2 C#6:2');
+    var riff1 = 'D3:3 D3:3 F3:2 A3:3 G#3:1 G3:2 F3:2';
+    var low = L(
+      riff1, 'E3:3 F3:3 D3:2 r:4 C#3:2 D3:2', riff1, 'E3:3 E3:3 G3:2 Bb3:3 A3:1 G3:2 C#3:2',
+      'D3:8 C3:4 A2:4', 'Bb2:8 D3:4 F3:4', 'G2:8 Bb2:4 D3:4', 'C#3:8 E3:4 G3:4',
+      'D3:8 F3:4 A3:4', 'Bb2:8 C3:4 D3:4', 'Bb2:8 G2:4 E2:4', 'A3:1 r:1 A3:1 r:1 Bb3:2 A3:2 G3:2 F3:2 E3:2 C#3:2',
+      'G3:16', 'A3:16', 'Bb3:16', 'B3:16', 'C4:16', 'C#4:16', 'D4:8 F4:8', 'E4:8 C#4:8',
+      'F3:8 D3:8', 'G3:8 E3:8', 'E3:8 C3:8', 'F3:8 A3:8', 'Bb3:8 F3:8', 'G3:8 E3:8', 'A3:8 C4:8', 'G3:8 E3:4 C#3:4',
+      'Bb2:3 Bb2:3 D3:2 F3:3 E3:1 Eb3:2 D3:2', 'G2:3 G2:3 Bb2:2 D3:3 C#3:1 C3:2 Bb2:2',
+      'Eb3:3 Eb3:3 G3:2 Bb3:3 A3:1 Ab3:2 G3:2', 'A2:3 A2:3 C#3:2 E3:2 G3:2 Bb3:2 C#4:2');
+    var hitRiff = 'x:3 x:3 x:2 r:8', hitEnd = 'x:3 x:3 x:2 x:2 x:2 x:2 x:2', ham = 'x:1 r:1 x:1 r:13', stab = 'x:1 r:1 x:1 r:1 x:2 r:10';
+    var hits = L(hitRiff, 'r:12 x:2 x:2', hitRiff, hitEnd,
+      ham, 'r:16', ham, 'r:16', ham, 'r:16', ham, ham,
+      rep(stab, 6), 'x:4 r:12', 'x:2 r:2 x:2 r:2 x:1 r:1 x:1 r:1 r:4',
+      rep('x:4 r:12', 7), 'x:4 x:4 r:8',
+      hitRiff, hitRiff, hitRiff, hitEnd);
+    var groove = 'R:1 r:1 O:1 R:1 r:2 R:1 O:1 r:1 R:1 5:1 r:1 O:2 7:1 A:1';
+    var riffBass = 'R:3 R:3 R:2 R:1 r:1 O:2 R:2 A:2';
+    var bass = L(rep(riffBass, 4), rep(groove, 8), rep('R:1 R:1 O:1 R:1 r:1 R:1 O:1 R:1 R:1 R:1 O:1 R:1 r:1 O:1 5:1 A:1', 8),
+      rep('R:2 r:1 R:1 O:2 R:1 r:1 r:1 R:1 5:2 O:2 A:2', 8), rep(riffBass, 4));
+    window.SONG_OVERRIDES.tension = {
+      name: 'Undertow', tempo: 136, tr: 0, spb: 16, bars: 32,
+      echo: { beats: 0.75, fb: 0.28, wet: 0.2 },
+      chords: chords,
+      ch: [
+        { type: 'mel', inst: 'd_lead', vol: 0.62, oct: -12, pan: -0.12, send: 0.15, gate: 0.85, line: mel },
+        { type: 'mel', inst: 'ssg', vol: 0.5, oct: 0, pan: 0.2, send: 0.35, gate: 0.75, line: mel },
+        { type: 'mel', inst: 'd_lowbrass', vol: 0.55, pan: -0.2, send: 0.1, gate: 0.9, line: low },
+        { type: 'comp', inst: 'd_hit', vol: 0.5, lo: 58, pan: 0.05, send: 0.2, gate: 0.85, line: hits },
+        { type: 'arp', inst: 'ssgs', vol: 0.26, lo: 62, pan: 0.4, send: 0.25, gate: 0.5, line: '2:1 2:1 4:1 2:1 3:1 2:1 4:1 2:1 2:1 2:1 4:1 2:1 3:1 4:1 5:1 4:1' },
+        { type: 'bass', inst: 'd_slap', vol: 0.75, line: bass },
+        { type: 'comp', inst: 'strings', vol: 0.32, lo: 55, pan: -0.3, gate: 1.0,
+          line: L(rests(4), rep('x:16', 8), rep('x:8 x:8', 8), rep('x:16', 8), rests(4)) },
+        { type: 'drums', vol: 0.8, seq: 'JIIF' + 'CAAAAAAF' + 'DBBBBBBG' + 'ERRRERRF' + 'JIIG',
+          pats: {
+            I: { k: 'x..x..x.....x.x.', s: '............x...', h: 'x.x.x.x.x.x.x.x.', T: 'x..x..x.........' },
+            J: { k: 'x..x..x.....x.x.', s: '............x...', h: '..x.x.x.x.x.x.x.', T: 'x..x..x.........', c: 'x...............' },
+            A: { k: 'x..x..x...x..x..', s: '....x.......x...', h: 'xXxxxXxxxXxxxXxx', o: '..............x.' },
+            C: { k: 'x..x..x...x..x..', s: '....x.......x...', h: '..xxxXxxxXxxxXxx', c: 'x...............' },
+            F: { k: 'x..x..x.........', s: '....x...x.x.xxxx', h: 'xXxxxXxx........', m: '..........x.....', t: '............x.x.' },
+            B: { k: 'x.x.x.x.x.x.x.x.', s: '....x..g....x..x', h: 'xXxxxXxxxXxxxXxx' },
+            D: { k: 'x.x.x.x.x.x.x.x.', s: '....x..g....x..x', h: '..xxxXxxxXxxxXxx', c: 'x...............' },
+            G: { k: 'x...x...x.......', s: '..x...x.xxxxxxxx', m: '........x.x.....', t: '............x.x.', T: '..............x.' },
+            R: { k: 'x.....x.x.....x.', s: '....x.......x...', h: 'x.x.x.x.x.x.x.x.', o: '......x.......x.' },
+            E: { k: 'x.....x.x.....x.', s: '....x.......x...', h: '..x.x.x.x.x.x.x.', c: 'x...............' }
+          } }
+      ]
+    };
+  })();
+
+  // ================================================================ RIVAL
+  // "Objection, Darling!": C minor, 144 BPM, 32 bars. Hook (4) | A call-and-response (8) | B bickering (4) |
+  // stop-time break w/ Minamo motif in minor (4) | C triumphant duet in Eb (8) | turnaround (4)
+  (function () {
+    var chords = L('Cm | Cm7 | Ab7 G7 | Cm',
+      'Cm7 | F7 | Cm7 | F7 | Abmaj7 | G7 | Ab7 | G7#9',
+      'Fm7 | F#dim7 | Cm/G | Ab7 G7',
+      'Cm | Fm6 | Ab | G7',
+      'Ab | Bb | Gm7 | Cm7 | Fm7 | Bb7 | Ebmaj7 | Abmaj7',
+      'Fm7 | G7sus4 G7 | Ab7 | G7#9');
+    var hook = L('G4:2 C5:2 r:1 C5:1 G5:4 F#5:1 F5:1 Eb5:2 C5:2',
+      'Bb4:1 r:1 C5:1 r:1 Eb5:2 r:2 F5:1 r:1 F#5:1 r:1 G5:4',
+      'C6:3 Bb5:3 Gb5:2 F5:3 D5:3 B4:2',
+      'C5:2 r:2 G4:1 r:1 C5:2 r:8');
+    var duetTop = L('C6:3 Bb5:1 C6:2 Eb6:6 C6:2 Ab5:2', 'D6:3 C6:1 D6:2 F6:6 D6:2 Bb5:2', 'F6:3 Eb6:3 D6:2 Bb5:4 G5:4',
+      'Bb5:2 C6:2 Eb6:2 G5:2 C6:8', 'Ab5:3 G5:1 Ab5:2 C6:6 Ab5:2 F5:2', 'Bb5:3 A5:1 Bb5:2 D6:6 Bb5:2 Ab5:2',
+      'G5:2 Bb5:2 Eb6:4 D6:2 Eb6:2 G6:4', 'Eb6:4 C6:4 Ab5:4 G5:4');
+    var duetLow = L('Ab5:3 G5:1 Ab5:2 C6:6 Ab5:2 Eb5:2', 'Bb5:3 A5:1 Bb5:2 D6:6 Bb5:2 F5:2', 'D6:3 C6:3 Bb5:2 G5:4 D5:4',
+      'G5:2 G5:2 C6:2 Eb5:2 G5:8', 'F5:3 Eb5:1 F5:2 Ab5:6 F5:2 C5:2', 'F5:3 F5:1 F5:2 Bb5:6 F5:2 D5:2',
+      'Eb5:2 G5:2 Bb5:4 Bb5:2 Bb5:2 Eb6:4', 'C6:4 Ab5:4 Eb5:4 Eb5:4');
+    var tutti = L('Eb6:1 r:1 Eb6:1 r:1 C6:2 Gb5:2 Ab5:2 Eb5:2 C5:2 Eb5:2', 'D5:1 r:1 F5:1 r:1 Ab5:1 r:1 B5:1 r:1 D6:4 r:4');
+    // rival #1: brass (sounds an octave below written)
+    var r1 = L(hook,
+      'r:2 G5:1 r:1 Bb5:2 C6:2 r:1 Bb5:1 G5:2 Eb5:2 F5:2', 'Eb5:1 r:1 Eb5:1 r:1 F5:2 A5:2 C6:4 r:4',
+      'r:16', 'r:12 C5:1 r:1 C6:2',
+      'Eb5:2 Ab5:2 r:1 C6:1 Bb5:2 G5:3 Ab5:1 Eb5:4', 'D5:1 r:1 D5:1 r:1 F5:2 Ab5:2 B5:4 r:4',
+      'r:16', 'r:12 G4:1 r:1 G5:2',
+      'Ab5:1 r:1 C6:1 r:1 Eb6:2 C6:2 r:8', 'A5:1 r:1 C6:1 r:1 Eb6:2 C6:2 r:8',
+      'Eb6:2 C6:2 r:4 Eb6:2 C6:2 r:4', 'Eb6:2 C6:2 r:4 D6:2 B5:2 r:4',
+      'r:16', 'r:12 Eb5:1 r:1 F5:1 r:1',
+      'Eb5 Ab5 C6 Eb6:6 Db6 C6', 'D6:2 Eb6:2 D6:2 B5:2 G5:1 r:1 G5:1 r:1 r:4',
+      duetTop,
+      'Ab5:1 r:1 Ab5:1 r:1 C6:2 r:2 r:8', 'C6:1 r:1 C6:1 r:1 D6:2 r:2 r:8', tutti);
+    // rival #2: sassy square (sounds as written)
+    var r2 = L(hook,
+      'r:16', 'r:12 G5:1 r:1 Gb5:1 r:1',
+      'Bb5:1 r:1 Bb5:1 r:1 G5:2 Bb5:2 r:1 C6:1 Eb6:2 C6:2 Bb5:2', 'A5:1 r:1 A5:1 r:1 F5:2 Eb5:2 C5:4 r:4',
+      'r:16', 'r:12 Ab5:1 r:1 G5:1 r:1',
+      'Gb5:1 r:1 Gb5:1 r:1 Eb5:2 C5:2 r:1 Eb5:1 Ab5:2 C6:2 Eb6:2', 'D6:1 r:1 Bb5:1 r:1 B5:2 G5:2 F5:4 r:4',
+      'r:8 F5:1 r:1 Ab5:1 r:1 C6:2 Ab5:2', 'r:8 F#5:1 r:1 A5:1 r:1 C6:2 A5:2',
+      'r:4 G5:2 Eb5:2 r:4 G5:2 Eb5:2', 'r:4 Gb5:2 Eb5:2 r:4 F5:2 D5:2',
+      // the Minamo motif, slyly turned to minor
+      'G4 C5 Eb5 G5:6 F5 Eb5', 'D5 Eb5 C5 Ab4 C5:8',
+      'r:16', 'r:12 F5:1 G5:1 Ab5:1 B5:1',
+      duetLow,
+      'r:8 F5:1 r:1 F5:1 r:1 Ab5:2 r:2', 'r:8 B5:1 r:1 B5:1 r:1 D6:2 r:2', tutti);
+    var hits = L('x:2 x:4 x:10', 'r:8 x:2 x:2 x:4', 'x:3 x:3 x:2 x:3 x:3 x:2', 'x:2 r:2 x:1 r:1 x:2 r:8',
+      rep('r:16 | r:8 x:4 r:4', 4),
+      rep('x:1 r:7 x:1 r:7', 2), rep('x:1 r:3 x:1 r:3 x:1 r:3 x:1 r:3', 2),
+      rep('x:2 r:14', 3), 'x:2 r:6 x:2 x:2 x:2 x:2',
+      rep('x:4 r:12', 7), 'x:4 r:4 x:2 x:2 x:4',
+      rep('x:1 r:7 x:1 r:7', 2), 'x:1 r:1 x:1 r:13', 'x:1 r:1 x:1 r:1 x:1 r:1 x:1 r:1 x:4 r:4');
+    var funk = 'r:2 x:1 r:5 r:2 x:1 r:1 x:1 r:3';
+    var stabs = L(rests(4), rep(funk, 12), rests(4), rep('x:8 x:8', 8), rep(funk, 4));
+    var swag = 'R:2 r:1 R:1 O:1 r:1 R:1 r:1 r:1 R:1 r:1 O:1 7:1 r:1 5:1 A:1';
+    var bass = L('R:2 R:4 O:2 r:2 7:2 5:2 R:2', 'R:2 R:2 R:2 r:2 5:2 r:2 O:2 A:2', 'R:3 R:3 O:2 R:3 R:3 A:2', 'R:2 r:2 R:1 r:1 R:2 O:2 7:2 5:2 A:2',
+      rep(swag, 12), rep('R:2 r:14', 3), 'R:2 r:6 R:2 R:2 R:2 A:2',
+      rep('R:2 r:1 R:1 O:2 R:2 r:1 R:1 5:2 O:2 A:2', 8), rep(swag, 2), 'R:1 r:1 R:1 r:1 O:2 R:2 O:2 R:2 5:2 A:2', 'R:1 r:1 R:1 r:1 R:1 r:1 R:1 r:1 R:4 r:2 A:2');
+    window.SONG_OVERRIDES.rival = {
+      name: 'Objection, Darling!', tempo: 144, tr: 0, spb: 16, bars: 32, swing: 0.1, swingUnit: 1,
+      echo: { beats: 0.75, fb: 0.26, wet: 0.2 },
+      chords: chords,
+      ch: [
+        { type: 'mel', inst: 'd_lead', vol: 0.7, oct: -12, pan: -0.3, send: 0.15, gate: 0.85, line: r1 },
+        { type: 'mel', inst: 'd_sass', vol: 0.75, oct: 0, pan: 0.3, send: 0.3, gate: 0.8, line: r2 },
+        { type: 'comp', inst: 'd_hit', vol: 0.5, lo: 58, pan: 0, send: 0.2, gate: 0.85, line: hits },
+        { type: 'comp', inst: 'd_stab', vol: 0.4, lo: 57, pan: 0.15, send: 0.1, gate: 0.8, line: stabs },
+        { type: 'arp', inst: 'ssgs', vol: 0.22, lo: 64, pan: 0.45, send: 0.25, gate: 0.5,
+          line: L(rests(12), rep('2:1 3:1 4:1 5:1 4:1 3:1 2:1 3:1 2:1 3:1 4:1 5:1 6:1 5:1 4:1 3:1', 4), rests(4), rep('2:1 3:1 4:1 3:1 2:1 3:1 4:1 5:1 2:1 3:1 4:1 3:1 2:1 3:1 4:1 5:1', 8), rests(4)) },
+        { type: 'bass', inst: 'd_slap', vol: 0.75, line: bass },
+        { type: 'drums', vol: 0.8, seq: 'CAAF' + 'CAAAAAAF' + 'DDDF' + 'KKKF' + 'CAAAEAAF' + 'AAAG',
+          pats: {
+            A: { k: 'x.....x...x..x..', s: '....x..g.g..x..g', h: 'x.xxX.xxx.xxX.xx', o: '..............x.' },
+            C: { k: 'x.....x...x..x..', s: '....x..g.g..x..g', h: '..xxX.xxx.xxX.xx', c: 'x...............' },
+            E: { k: 'x.....x...x..x..', s: '....x..g.g..x..g', h: '..xxX.xxx.xxX.xx', c: 'x...............' },
+            D: { k: 'x.x...x.x.x...x.', s: '....x..g....x.xx', h: 'xxxxXxxxxxxxXxxx' },
+            K: { k: 'x...............', c: 'x...............', h: '....g...g...g...' },
+            F: { k: 'x.....x.........', s: '....x...xxx.xxxx', h: 'x.xxX.xx........', m: '..........x.....', t: '............x.x.' },
+            G: { k: 'x.x.x.x.x...x...', s: 'x.x.x.x.....xxxx', m: '........x.x.....', t: '............x.x.', T: '..............x.' }
+          } }
+      ]
+    };
+  })();
+})();
 
 </script>
 <script>/* ===== audio.js ===== */

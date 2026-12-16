@@ -158,16 +158,16 @@
         { type: 'mel', inst: 'ssg', vol: 0.85, pan: 0.12, send: 0.42, line: ssg },
         { type: 'mel', inst: 'brass', vol: 0.5, pan: -0.22, send: 0.16, line: brass },
         { type: 'mel', inst: 'bell', vol: 0.38, pan: 0.4, send: 0.5, line: bellm },
-        { type: 'arp', inst: 'ep', vol: 0.55, lo: 55, pan: -0.3, send: 0.28, gate: 1.8, line: arp },
+        { type: 'arp', inst: 'ep', vol: 0.4, lo: 55, pan: -0.3, send: 0.28, gate: 1.8, line: arp },
         { type: 'comp', inst: 'ep', vol: 0.45, lo: 53, pan: -0.3, send: 0.2, gate: 0.9, line: epc },
-        { type: 'bass', inst: 'fbass', vol: 0.75, line: fb },
+        { type: 'bass', inst: 'fbass', vol: 0.6, line: fb },
         { type: 'bass', inst: 'a_slap', vol: 0.7, line: slap },
-        { type: 'comp', inst: 'strings', vol: 0.5, lo: 57, pan: 0.3, gate: 1.02, line: str1 },
+        { type: 'comp', inst: 'strings', vol: 0.4, lo: 57, pan: 0.3, gate: 1.02, line: str1 },
         { type: 'comp', inst: 'strings', vol: 0.32, lo: 67, pan: -0.15, gate: 1.02, line: str2 },
         { type: 'drums', vol: 0.72, seq: 'NN' + 'LLLLLLLF' + 'HHHHHHHB' + 'CGGGCGGX' + 'RRRN',
           pats: {
             N: {},
-            L: { k: 'x.........x.....', b: '........x.......', z: '..g...g...g...g.' },
+            L: { k: 'g.........g.....', b: '........g.......', z: '..g...g...g...g.' },
             F: { k: 'x.........x.....', b: '........x.......', m: '............xx..', t: '..............xx' },
             H: { k: 'x.....x...x.....', s: '........x.......', h: 'x.x.x.x.x.x.x.x.' },
             B: { k: 'x.....x...x.....', s: '........x.g.xxXX', h: 'x.x.x.x.x.......' },
@@ -204,11 +204,12 @@
     var brass = L(R(22), tp(mG.split(' | ').slice(0, 7).join(' | '), -12), 'r:16');
     var bhits = L(R(20), 'x:4 x:4 x:8', 'x:4 x:4 x:8', R(8));
 
-    var arp = L(rep('2 3 4 5 4 3 2 3', 16), rep('2 3 4 5 4 3 2 3', 6), rep('2:1 3:1 4:1 5:1 4:1 3:1 2:1 3:1 2:1 3:1 4:1 5:1 4:1 3:1 2:1 3:1', 7), '2:4 3:4 4:8');
+    var arpH = L(rep('2 3 4 5 4 3 2 3', 16), R(14));
+    var arp = L(R(16), rep('2 3 4 5 4 3 2 3', 6), rep('2:1 3:1 4:1 5:1 4:1 3:1 2:1 3:1 2:1 3:1 4:1 5:1 4:1 3:1 2:1 3:1', 7), '2:4 3:4 4:8');
     var pad = padLine(chords, 'x:16', 'x:8 x:8');
     var strings = L(R(16), padLine(L(cR, cG), 'x:16', 'x:8 x:8'));
     var epc = L(R(22), rep('x:3 x:3 r:2 x:3 x:3 r:2', 7), 'x:16');
-    var fb = L(R(4), rep('R:16', 4), rep('R:3 R:1 r:4 R:3 R:1 r:4', 8), rep('R:2 R:2 O:2 R:2 R:2 R:2 O:2 A:2', 6), R(7), 'R:16');
+    var fb = L(R(8), rep('R:3 R:1 r:4 R:3 R:1 r:4', 8), rep('R:2 R:2 O:2 R:2 R:2 R:2 O:2 A:2', 6), R(7), 'R:16');
     var slap = L(R(22), rep('R:3 R:1 O:2 R:2 R:3 R:1 O:2 A:2', 7), 'r:16');
 
     window.SONG_OVERRIDES.lowtide = {
@@ -216,13 +217,14 @@
       echo: { beats: 0.75, fb: 0.4, wet: 0.34 },
       chords: chords,
       ch: [
-        { type: 'mel', inst: 'a_glass', vol: 0.75, pan: 0.15, send: 0.55, line: glassm },
+        { type: 'mel', inst: 'a_glass', vol: 0.6, pan: 0.15, send: 0.55, line: glassm },
         { type: 'mel', inst: 'flute', vol: 0.9, pan: 0.08, send: 0.4, gate: 0.95, line: flute },
         { type: 'mel', inst: 'ssg', vol: 0.85, pan: 0.12, send: 0.42, line: ssg },
         { type: 'mel', inst: 'brass', vol: 0.5, pan: -0.22, send: 0.16, line: brass },
-        { type: 'comp', inst: 'brass', vol: 0.32, lo: 55, pan: -0.1, send: 0.2, gate: 0.95, line: bhits },
-        { type: 'arp', inst: 'a_glass', vol: 0.42, lo: 69, pan: -0.35, send: 0.5, line: arp },
-        { type: 'comp', inst: 'a_pad', vol: 0.75, lo: 55, pan: 0.2, gate: 1.05, line: pad },
+        { type: 'comp', inst: 'brass', vol: 0.24, lo: 55, pan: -0.1, send: 0.2, gate: 0.95, line: bhits },
+        { type: 'arp', inst: 'a_glass', vol: 0.26, lo: 69, pan: -0.35, send: 0.5, line: arpH },
+        { type: 'arp', inst: 'a_glass', vol: 0.4, lo: 69, pan: -0.35, send: 0.5, line: arp },
+        { type: 'comp', inst: 'a_pad', vol: 0.45, lo: 55, pan: 0.2, gate: 1.05, line: pad },
         { type: 'comp', inst: 'strings', vol: 0.45, lo: 58, pan: 0.3, gate: 1.02, line: strings },
         { type: 'comp', inst: 'ep', vol: 0.42, lo: 52, pan: -0.3, send: 0.2, gate: 0.85, line: epc },
         { type: 'bass', inst: 'fbass', vol: 0.75, line: fb },
@@ -235,7 +237,7 @@
             I: { k: 'x..g....x..g....', z: '..g...g...g.....', b: '............x.x.' },
             R: { k: 'x.......x.......', s: '........x.......', r: 'x.g.x.g.x.g.x.g.' },
             S: { k: 'x.......x.......', s: '........x...x.x.', r: 'x.g.x.g.x.g.....', t: '..............x.' },
-            Z: { k: 'x.......x.......', s: 'g.g.g.x.x.xxxxXX', m: '..........x.....', t: '............x...' },
+            Z: { k: 'x.......x.......', s: 'g.g.g.g.g.xxxxxX', m: '..........x.....', t: '............x...' },
             G: { k: 'x.....x.x.......', s: '....x.......x...', p: '....x.......x...', h: 'x.x.x.x.x.x.x.x.', o: '..............x.' },
             C: { k: 'x.....x.x.......', s: '....x.......x...', p: '....x.......x...', h: '..x.x.x.x.x.x.x.', o: '..............x.', c: 'x...............' },
             F: { k: 'x.....x.x.......', s: '....x.......x.xx', m: '........xx......', t: '..........xx....', h: 'x.x.x.x.........' },
