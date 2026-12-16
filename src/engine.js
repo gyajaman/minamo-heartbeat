@@ -379,7 +379,7 @@ function render() {
 function drawRain(x) {
   if (R.drops.length < 90) for (let i = 0; i < 90; i++) R.drops.push({ x: VR.x + Math.random() * VR.w, y: Math.random() * VH, s: 6 + Math.random() * 5 });
   x.fillStyle = '#9fc8ff';
-  for (const d of R.drops) { d.y += d.s; d.x -= d.s * 0.25; if (d.y > VR.y + VR.h) { d.y = VR.y - 8; d.x = VR.x + Math.random() * (VR.w + 60); } for (let k = 0; k < 6; k += 2) x.fillRect((d.x - k * 0.25) | 0, (d.y - k) | 0, 1, 1); }
+  for (const d of R.drops) { d.y += d.s; d.x -= d.s * 0.25; if (d.y > VR.y + VR.h) { d.y = VR.y - 8; d.x = VR.x + Math.random() * (VR.w + 60); } const len = Math.round(d.s * 1.1); for (let k = 0; k < len; k++) x.fillRect((d.x + k * 0.25) | 0, (d.y - k) | 0, 1, 1); }
 }
 function drawSparkle(x) {
   R.sparkle--;
