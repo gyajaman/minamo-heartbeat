@@ -16196,7 +16196,7 @@ let S = null; // run state
 
 // ============================================================ STYLE + DOM
 const CSS = `
-html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:manipulation}
+html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:manipulation;overscroll-behavior:none}
 #wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#05050f}
 #screen{position:relative;width:640px;height:400px;transform-origin:center center;overflow:hidden;background:#000;font-family:'DotGothic16','MS Gothic','Osaka',monospace;font-size:16px;line-height:20px;color:#fff;user-select:none;-webkit-user-select:none;cursor:default}
 #screen canvas,#screen img.px{image-rendering:pixelated;image-rendering:crisp-edges}
@@ -16214,7 +16214,11 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:mani
 #tbtns span{font-size:12px;line-height:14px;padding:1px 5px;background:#0a0a3a;border:1px solid #6fd3ff;color:#6fd3ff;cursor:pointer}
 #tbtns span.on{background:#6fd3ff;color:#0a0a3a}
 @keyframes blink{50%{opacity:0}}
-.menu{z-index:10}
+.menu{z-index:10;overscroll-behavior:contain}
+.menu.scrolly{overflow-y:auto}
+.menu.scrolly .mtitle{position:sticky;top:-8px;margin-top:-8px;padding-top:8px;background:#0a0a3a;z-index:1}
+.menu.scrolly .mdesc{position:sticky;bottom:-8px;margin-bottom:-8px;padding-bottom:8px;background:#0a0a3a;z-index:1}
+.scroll,.panel{overscroll-behavior:contain}
 .menu .mi{padding:1px 6px 1px 18px;position:relative;cursor:pointer;white-space:nowrap}
 .menu .mi.sel{background:#6fd3ff;color:#0a0a3a}
 .menu .mi.sel:before{content:'';position:absolute;left:5px;top:5px;border:5px solid transparent;border-left:7px solid #0a0a3a}
@@ -16555,6 +16559,7 @@ function menu(items, opts) {
     const desc = items.some(it => it.desc) ? el('div', 'mdesc') : null;
     if (desc) m.appendChild(desc);
     layer.appendChild(m);
+    if (m.offsetHeight > H - 8) { m.style.maxHeight = (H - 8) + 'px'; m.classList.add('scrolly'); }
     const bw = m.offsetWidth, bh = m.offsetHeight;
     let x = opts.x != null ? opts.x : (W - bw) / 2, y = opts.y != null ? opts.y : (opts.above ? VH - bh - 4 : (VH - bh) / 2);
     if (opts.right) x = W - bw - opts.right;
@@ -16566,7 +16571,13 @@ function menu(items, opts) {
     if (opts.hint) showHint(opts.hint);
     let sel = Math.max(0, items.findIndex(it => !it.disabled));
     if (opts.start != null) sel = opts.start;
-    function setSel(i) { if (i === sel && rows[i].classList.contains('sel')) return; rows.forEach(r => r.classList.remove('sel')); sel = i; rows[i].classList.add('sel'); if (desc) desc.innerHTML = items[i].desc || ''; rows[i].scrollIntoView && rows[i].scrollIntoView({ block: 'nearest' }); }
+    function setSel(i) { if (i === sel && rows[i].classList.contains('sel')) return; rows.forEach(r => r.classList.remove('sel')); sel = i; rows[i].classList.add('sel'); if (desc) desc.innerHTML = items[i].desc || ''; keepVisible(rows[i]); }
+    function keepVisible(r) {
+      if (m.scrollHeight <= m.clientHeight) return;
+      const t = m.querySelector('.mtitle'), th = t && m.classList.contains('scrolly') ? t.offsetHeight : 0, dh = desc && m.classList.contains('scrolly') ? desc.offsetHeight : 0;
+      const top = r.offsetTop - th - 4, bot = r.offsetTop + r.offsetHeight + dh + 4;
+      if (top < m.scrollTop) m.scrollTop = top; else if (bot > m.scrollTop + m.clientHeight) m.scrollTop = bot - m.clientHeight;
+    }
     function done(v) { popKey(); m.remove(); if (opts.hint) showHint(null); resolve(v); }
     function pick() { const it = items[sel]; if (it.disabled) { snd('cancel'); if (it.why) toast(esc(it.why), 'blue'); return; } snd('select'); done(it.value !== undefined ? it.value : sel); }
     setSel(sel);
