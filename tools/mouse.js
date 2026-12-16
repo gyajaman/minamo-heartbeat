@@ -11,7 +11,7 @@ const { chromium } = require('/opt/npm-tools/node_modules/playwright');
   await snap('title');
   for (let i = 0; i < 700; i++) {
     const btn = await p.$('.win .btn'); if (btn) { await btn.click(); continue; }
-    if (await p.$('input.name')) { await p.click('.win .btn'); continue; }
+    if (await p.$('.nament')) { await p.click('.nament .nk.ok'); continue; }
     const cl = await p.$('.panel .close'); if (cl) { await snap('panel'); await cl.click(); continue; }
     const onTitle = await p.$('#title-ui');
     const items = await p.$$('.menu .mi:not(.dis)');

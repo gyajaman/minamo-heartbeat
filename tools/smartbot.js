@@ -20,7 +20,7 @@ let rs = SEED; const rnd = () => (rs = (rs * 16807) % 2147483647) / 2147483647;
   const statRoll = { stat: 0 };
   while (steps++ < 60000) {
     if (process.argv[4] && lastWeek > +process.argv[4]) break;
-    if (await p.$('input.name')) { await p.keyboard.press('Enter'); continue; }
+    if (await p.$('.nament')) { await p.keyboard.press('Enter'); continue; }
     if (await p.$('.credits')) { await p.waitForTimeout(500); break; }
     const okb = p.locator('.btn', { hasText: 'OK' }); if (await okb.count()) { await okb.first().click().catch(() => { }); continue; }
     const st = await p.evaluate(() => { const S = MINAMO.S; if (!S) return null; return { dates: S.cnt.dates, done: Object.keys(S.done).filter(k => k.indexOf('') === 0).length, w: S.week, ph: S.phase, m: S.money, stress: S.stress, stats: S.stats, date: S.date, inv: S.inv, girls: Object.fromEntries(Object.entries(S.girls).map(([k, v]) => [k, { met: v.met, aff: v.aff }])) }; });

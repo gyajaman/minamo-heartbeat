@@ -216,7 +216,17 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:mani
 .cell.got{border-color:#6fd3ff}
 .btn{display:inline-block;border:2px solid #fff;padding:2px 12px;background:#0a0a3a;cursor:pointer;margin:4px}
 .btn:hover,.btn.sel{background:#6fd3ff;color:#0a0a3a}
-input.name{font-family:inherit;font-size:18px;background:#000;color:#fff;border:2px solid #6fd3ff;padding:3px 8px;width:220px;outline:none}
+.nament .nfield{display:inline-block;min-width:240px;font-size:22px;line-height:30px;background:#000;border:2px solid #6fd3ff;padding:2px 10px;margin-bottom:8px;letter-spacing:2px;white-space:pre}
+.nament .nfield.fresh{color:#ffd36f}
+.nament .ncur{animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.nament .nrow{display:flex;justify-content:center;gap:4px;margin-bottom:4px}
+.nament .nk{display:inline-block;width:44px;height:32px;line-height:32px;font-size:18px;background:#1a1a5a;border:2px solid #6fd3ff;box-sizing:border-box;cursor:pointer;user-select:none}
+.nament .nk:hover,.nament .nk:active{background:#6fd3ff;color:#0a0a3a}
+.nament .nk.wide{width:110px;font-size:16px}
+.nament .nk.ok{border-color:#ffd36f;color:#ffd36f}
+.nament .nk.ok:hover,.nament .nk.ok:active{background:#ffd36f;color:#0a0a3a}
+.nament .nbot{margin-top:6px;margin-bottom:0}
 .mg{position:absolute;left:32px;top:70px;width:400px;height:150px;z-index:25}
 .mgbar{position:relative;height:24px;margin:14px 0 8px;background:#123;border:2px solid #fff;overflow:hidden}
 .mgbar .zone{position:absolute;top:0;bottom:0;background:#2a6a8a}
@@ -460,9 +470,17 @@ async function fadeBlack(on, ms) { fadeEl.style.background = '#000'; fadeEl.styl
 const TXT = { advance: null, done: false, auto: false, skip: false, ctrl: false, log: [] };
 function speedCps() { return [18, 35, 70, 999][META.settings.speed] || 35; }
 const PRON = { m: { he: 'he', him: 'him', his: 'his', He: 'He', His: 'His', himself: 'himself', guy: 'guy', man: 'man', boy: 'boy', son: 'son', SON: 'SON' }, f: { he: 'she', him: 'her', his: 'her', He: 'She', His: 'Her', himself: 'herself', guy: 'girl', man: 'woman', boy: 'girl', son: 'daughter', SON: 'DAUGHTER' } };
+PRON.n = { he: 'they', him: 'them', his: 'their', He: 'They', His: 'Their', himself: 'themself', guy: 'person', man: 'person', boy: 'kid', son: 'child', SON: 'CHILD' };
+const THEY_VERB = { is: 'are', was: 'were', has: 'have', does: 'do', "isn't": "aren't", "wasn't": "weren't", "hasn't": "haven't", "doesn't": "don't", appears: 'appear', eats: 'eat', knows: 'know', says: 'say', likes: 'like', looks: 'look', seems: 'seem', gets: 'get', goes: 'go', wants: 'want', thinks: 'think', needs: 'need', sees: 'see', makes: 'make', takes: 'take', comes: 'come', keeps: 'keep', works: 'work', lives: 'live', walks: 'walk', talks: 'talk', tells: 'tell', means: 'mean', feels: 'feel', loves: 'love', hates: 'hate', tries: 'try', carries: 'carry', delivers: 'deliver' };
 function fmt(t) {
-  const P = PRON[(S && S.gender) || 'm'];
-  return String(t == null ? '' : t).replace(/\{name\}/g, S ? S.name : 'Sora').replace(/\{(he|him|his|He|His|himself|guy|man|boy|son|SON)\}/g, (m, k) => P[k]);
+  const g = (S && S.gender) || 'm', P = PRON[g];
+  t = String(t == null ? '' : t).replace(/\{name\}/g, S ? S.name : 'Sora');
+  if (g === 'n') t = t.replace(/\b(is|was|does|has|Is|Was|Does|Has|isn't|wasn't|doesn't|hasn't) \{(he|He)\}/g, (m, v, k) => { const lw = v.toLowerCase(), r = THEY_VERB[lw]; return (v[0] === v[0].toUpperCase() ? r[0].toUpperCase() + r.slice(1) : r) + ' ' + P[k]; });
+  if (g === 'n') t = t.replace(/\{(he|He)\}(?:'s( +)([A-Za-z]+)|( +)([A-Za-z']+))/g, (m, k, sp1, w1, sp2, w2) => {
+    if (w1 !== undefined) return P[k] + (/^(been|got|gotten|[a-z]+ed|[a-z]+en)$/.test(w1) ? "'ve" : "'re") + sp1 + w1;
+    const lw = w2.toLowerCase(); return P[k] + sp2 + (THEY_VERB[lw] ? (w2[0] === w2[0].toUpperCase() ? THEY_VERB[lw][0].toUpperCase() + THEY_VERB[lw].slice(1) : THEY_VERB[lw]) : w2);
+  });
+  return t.replace(/\{(he|him|his|He|His|himself|guy|man|boy|son|SON)\}/g, (m, k) => P[k]);
 }
 function speakerName(c) {
   if (c === 'me') return S ? S.name : 'Sora';
@@ -598,14 +616,40 @@ function tabs(names, cb) {
   return t;
 }
 async function inputName(def) {
+  // In-game name entry keyboard: no browser text box, so phones never open their own keyboard.
   return new Promise(resolve => {
-    const w = el('div', 'win'); w.style.cssText = 'left:170px;top:120px;width:300px;pointer-events:auto;text-align:center';
-    w.innerHTML = '<div class="gold" style="margin-bottom:8px">Your name?</div><input class="name" maxlength="10"><div style="margin-top:8px"><span class="btn">OK</span></div>';
+    const MAX = 10, UP = ['ABCDEFGHIJ', 'KLMNOPQRST', "UVWXYZ-'. ", '1234567890'];
+    let val = def, fresh = true, lower = false;
+    const w = el('div', 'win nament'); w.style.cssText = 'left:60px;top:44px;width:520px;pointer-events:auto;text-align:center';
     layer.appendChild(w);
-    const inp = $('input', w); inp.value = def; setTimeout(() => { inp.focus(); inp.select(); }, 50);
-    const ok = () => { const v = inp.value.trim().replace(/[<>{}]/g, '').slice(0, 10) || def; w.remove(); popKey(); snd('select'); resolve(v); };
-    $('.btn', w).onclick = ok; inp.addEventListener('keydown', e => { if (e.key === 'Enter') ok(); });
-    pushKey(() => false);
+    const keys = () => UP.map(r => [...r].map(c => lower && /[A-Z]/.test(c) ? c.toLowerCase() : c));
+    function draw() {
+      const shown = esc(val) + (val.length < MAX ? '<span class="ncur">_</span>' : '');
+      w.innerHTML = '<div class="gold" style="margin-bottom:6px">Your name?</div>'
+        + `<div class="nfield${fresh ? ' fresh' : ''}">${shown}</div>`
+        + '<div class="ngrid">' + keys().map(r => '<div class="nrow">' + r.map(c => `<span class="nk" data-c="${c === ' ' ? 'SP' : esc(c)}">${c === ' ' ? '<span style="font-size:13px">spc</span>' : esc(c)}</span>`).join('') + '</div>').join('') + '</div>'
+        + `<div class="nrow nbot"><span class="nk wide" data-a="case">${lower ? 'ABC' : 'abc'}</span><span class="nk wide" data-a="del">&#9003; Del</span><span class="nk wide" data-a="def">Reset</span><span class="nk wide ok" data-a="ok">OK</span></div>`;
+    }
+    function add(c) { if (fresh) { val = ''; fresh = false; } if (val.length >= MAX) { snd('cancel'); return; } if (c === ' ' && (!val.length || val.endsWith(' '))) return; val += c; snd('cursor'); if (val.length === 1 && !lower && /[A-Za-z]/.test(c)) lower = true; draw(); }
+    function del() { if (fresh) { val = ''; fresh = false; } else val = val.slice(0, -1); if (!val.length) lower = false; snd('cancel'); draw(); }
+    function ok() { const v = val.trim().replace(/[<>{}]/g, '').slice(0, MAX) || def; w.remove(); popKey(); snd('select'); resolve(v); }
+    w.addEventListener('click', e => {
+      e.stopPropagation(); const k = e.target.closest('.nk'); if (!k) return;
+      if (k.dataset.c) add(k.dataset.c === 'SP' ? ' ' : k.dataset.c);
+      else if (k.dataset.a === 'case') { lower = !lower; snd('cursor'); draw(); }
+      else if (k.dataset.a === 'del') del();
+      else if (k.dataset.a === 'def') { val = def; fresh = true; lower = false; snd('cursor'); draw(); }
+      else if (k.dataset.a === 'ok') ok();
+    });
+    pushKey(e => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return false;
+      if (e.key === 'Enter') ok();
+      else if (e.key === 'Backspace') del();
+      else if (e.key.length === 1 && /[A-Za-z0-9 '.\-]/.test(e.key)) add(e.key);
+      else if (!['Tab', 'Escape'].includes(e.key)) return false;
+      e.preventDefault && e.preventDefault(); return true;
+    });
+    draw();
   });
 }
 
@@ -1631,9 +1675,9 @@ async function titleScreen() {
     ], { x: 250, y: 150, w: 140 });
     if (v === 'new') {
       const name = await inputName(META.lastName || 'Sora');
-      const gopts = [{ label: 'A man', value: 'm' }, { label: 'A woman', value: 'f' }];
-      if (META.lastGender === 'f') gopts.reverse();
-      const gender = await menu(gopts, { title: 'And you are...', w: 200 });
+      const gopts = [{ label: 'A man', value: 'm', desc: 'he / him' }, { label: 'A woman', value: 'f', desc: 'she / her' }, { label: 'Neither of those', value: 'n', desc: 'they / them' }];
+      const li = gopts.findIndex(o => o.value === META.lastGender);
+      const gender = await menu(gopts, { title: 'And you are...', w: 220, start: li > 0 ? li : 0 });
       META.lastGender = gender; saveMeta();
       ui.remove(); newRun(name, gender); S.phase = 'prologue'; await fadeBlack(true, 500); setBg('dock', 'day'); await fadeBlack(false, 400); return 'play';
     }

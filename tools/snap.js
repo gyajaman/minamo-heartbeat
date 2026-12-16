@@ -6,7 +6,7 @@ const { chromium } = require('/opt/npm-tools/node_modules/playwright');
   await p.goto('file:///home/claude/game/index.html'); await p.waitForTimeout(1200);
   let n = 0;
   for (let i = 0; i < 900; i++) {
-    if (await p.$('input.name')) { await p.keyboard.press('Enter'); continue; }
+    if (await p.$('.nament')) { await p.keyboard.press('Enter'); continue; }
     await p.keyboard.press(Math.random() < 0.75 ? 'Enter' : 'ArrowDown'); await p.waitForTimeout(40);
     if (i % 30 === 0) await p.screenshot({ path: `/home/claude/game/shots/s_${String(n++).padStart(2, '0')}.png` });
   }

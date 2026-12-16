@@ -220,15 +220,15 @@
       { choice: [
         { t: `Pick up the shamisen.`, req: { art: 40 }, stat: { art: 5, charm: 3 }, then: [
           { n: `{He}'d never held one. But a string is a string. What came out was half folk song, half city pop, and entirely danceable.` },
-          { n: `The couple danced. Then the aunts danced. Then the grandmother pressed a thick envelope into {his} hand and told him to come back for the first grandchild.` },
+          { n: `The couple danced. Then the aunts danced. Then the grandmother pressed a thick envelope into {his} hand and told {him} to come back for the first grandchild.` },
           { money: 8000 } ] },
         { t: `Sing something instead.`, stat: { charm: 5 }, then: [
-          { n: `{He} sang the only song he knew all the way through: an old jingle for Captain Noodle instant ramen.` },
+          { n: `{He} sang the only song {he} knew all the way through: an old jingle for Captain Noodle instant ramen.` },
           { n: `By the second chorus the whole wedding was singing along. The groom wept. Everyone agreed afterwards that it was very on-brand for them.` },
           { stress: -10 } ] },
         { t: `Sorry, I'm only the delivery {guy}.`, then: [
           { n: `The grandmother sighed, picked up the shamisen herself, and played beautifully for an hour while glaring at {him} the entire time.` },
-          { n: `{He} left with a slice of cake and the distinct feeling he'd failed some kind of test.` },
+          { n: `{He} left with a slice of cake and the distinct feeling {he}'d failed some kind of test.` },
           { money: 2000 } ] }
       ] }
     ] },
@@ -290,7 +290,7 @@
           { bg: 'divepoint', time: 'day' },
           { sfx: 'splash' },
           { n: `Under the surface the street was green and gold and very quiet. {He} found the crooked lamppost. {He} found a gate, still faintly blue.` },
-          { n: `{He} couldn't bring a house up. He brought up a roof tile instead and put it in the old man's hands. The old man held it for a long time without a word.` },
+          { n: `{He} couldn't bring a house up. {He} brought up a roof tile instead and put it in the old man's hands. The old man held it for a long time without a word.` },
           { stress: 6 } ] },
         { t: `Find an old street plan at the library first.`, stat: { smarts: 4 }, then: [
           { bg: 'library', time: 'day' },
@@ -493,7 +493,7 @@
           { n: `An hour on slick tin in the rain with a tube of sealant and a short prayer. When {he} climbed back inside, it was dry. It was also, finally, quiet.` },
           { stress: 5 } ] },
         { t: `Tune the drips into a song.`, stat: { art: 6 }, then: [
-          { n: `{He} moved the pots around until the drips played something close to a melody: plink, plonk, plink-plonk. He taped it on a cassette and labelled it JUNE.` },
+          { n: `{He} moved the pots around until the drips played something close to a melody: plink, plonk, plink-plonk. {He} taped it on a cassette and labelled it JUNE.` },
           { n: `It was, honestly, not bad.` },
           { stress: -5 } ] },
         { t: `Call Daigo.`, stat: { charm: 2 }, then: [

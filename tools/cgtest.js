@@ -7,7 +7,7 @@ const { chromium } = require('/opt/npm-tools/node_modules/playwright');
   await p.goto('file:///home/claude/game/index.html'); await p.waitForTimeout(1500);
   let jumped=false, sawCG=false, credits=false;
   for (let i = 0; i < 4000; i++) {
-    if (await p.$('input.name')) { await p.keyboard.press('Enter'); continue; }
+    if (await p.$('.nament')) { await p.keyboard.press('Enter'); continue; }
     const st = await p.evaluate(() => MINAMO.S ? { w: MINAMO.S.week, ph: MINAMO.S.phase } : null);
     if (st && !jumped && st.ph === 'plan') { await p.evaluate(() => { const S = MINAMO.S; S.week = 47; for (const k in S.stats) S.stats[k] = 130; S.girls.nagi.met = true; S.girls.nagi.aff = 95; GAME_DATA.girls.nagi.events.forEach(e => S.done[e.id] = 1); }); jumped = true; }
     const cg = await p.evaluate(() => document.getElementById('screen').classList.contains('cg'));

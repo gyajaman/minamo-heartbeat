@@ -14,8 +14,8 @@ const { chromium } = require('/opt/npm-tools/node_modules/playwright');
   const t0 = Date.now(); let n = 0, lastWeek = 0;
   while (Date.now() - t0 < secs * 1000) {
     const r = Math.random();
-    const inp = await p.$('input.name');
-    if (inp) { await inp.press('Enter'); continue; }
+    const inp = await p.$('.nament');
+    if (inp) { await p.keyboard.press('Enter'); continue; }
     const k = r < 0.62 ? 'Enter' : r < 0.9 ? 'ArrowDown' : r < 0.97 ? 'Escape' : 'ArrowUp';
     await p.keyboard.press(k);
     await p.waitForTimeout(25);

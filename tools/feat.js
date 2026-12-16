@@ -17,7 +17,7 @@ const { chromium } = require('/opt/npm-tools/node_modules/playwright');
       await p.waitForTimeout(40);
       if (await p.evaluate(() => window.__done)) break; } };
   await p.locator('.menu .mi', { hasText: 'New Game' }).click(); await p.waitForTimeout(300);
-  await p.fill('input.name', 'Aoi'); await p.keyboard.press('Enter'); await p.waitForTimeout(300);
+  await p.keyboard.type('Aoi'); await p.keyboard.press('Enter'); await p.waitForTimeout(300);
   await p.locator('.menu .mi', { hasText: 'A woman' }).click();
   for (let i = 0; i < 400; i++) { const t = await p.evaluate(() => { const ms = document.querySelectorAll('.menu'); const m = ms[ms.length-1]; return m && m.querySelector('.mtitle') ? m.querySelector('.mtitle').innerText : ''; }); if (/^Monday/.test(t)) break; const hasM = await p.evaluate(() => !!document.querySelector('.menu')); if (hasM) await p.evaluate(() => { const ms = document.querySelectorAll('.menu'); ms[ms.length-1].querySelector('.mi').click(); }); else await p.keyboard.press('Enter'); await p.waitForTimeout(30); }
   await p.evaluate(() => { const M = MINAMO; const S = M.S; S.week = 20; S.money = 50000; for (const k of ['nagi','reika','mio','shiori','kaede']) { S.girls[k].met = true; S.girls[k].aff = 60; } });
