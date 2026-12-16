@@ -251,6 +251,7 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:mani
 `;
 let screen, view, vctx, textbox, namebox, textEl, tnext, tface, hud, hudr, toasts, fadeEl, layer;
 function buildDOM() {
+  const boot = document.getElementById('boot'); if (boot) boot.remove();
   const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
   let wrap = $('#wrap'); if (!wrap) { wrap = el('div'); wrap.id = 'wrap'; document.body.appendChild(wrap); }
   screen = el('div'); screen.id = 'screen'; wrap.appendChild(screen);

@@ -24,7 +24,7 @@ const html = `<!DOCTYPE html>
 ${['16','32','64'].map(n => `<link rel="icon" type="image/png" sizes="${n}x${n}" href="data:image/png;base64,${fs.readFileSync(path.join(__dirname, '..', 'art', 'favicon' + n + '.png')).toString('base64')}">`).join('\n')}
 <meta name="claude:search" content="A retro PC-98 style dating simulation game set in a flooded, cozy Tokyo of 2089. You plan weeks as a water-taxi courier, raise stats, go on salvage dives, give gifts and date six women before the Great Low Tide confession. Pixel-art portraits, dithered backgrounds and FM-synth chiptune music, in the style of 90s Japanese visual novels like Tokimeki Memorial.">
 <style>@font-face{font-family:'DotGothic16';src:url(data:font/woff2;base64,${font}) format('woff2');font-display:block}</style>
-</head><body><div id="wrap"></div>
+</head><body><div id="boot" style="position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#05050f;color:#9ab;font:16px/1.6 monospace;text-align:center;z-index:99"><div style="color:#ff4d8d;font-size:40px;line-height:1">&#9829;</div><div style="color:#6fd3ff;margin-top:10px;letter-spacing:2px">MINAMO HEARTBEAT</div><div style="margin-top:6px">Loading&hellip;</div><div style="margin-top:4px;font-size:12px;color:#667">The first load is about 13 MB.</div></div><div id="wrap"></div>
 ${js}</body></html>`;
 const out = process.env.OUT || process.argv[2] || path.join(root, 'index.html');
 fs.writeFileSync(out, html);
