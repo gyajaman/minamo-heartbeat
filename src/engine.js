@@ -181,7 +181,9 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:mani
 .menu.side::-webkit-scrollbar{width:4px}.menu.side::-webkit-scrollbar-thumb{background:#6fd3ff}
 .menu.side .mdesc{display:none}
 .menu .mi.dis.sel{background:#445;color:#99a}
-.menu .mi .hint{float:right;margin-left:16px;color:#ffd36f}
+.menu .mi{display:flex;align-items:flex-start}
+.menu .mi .lab{flex:1 1 auto;min-width:0;white-space:normal;overflow-wrap:anywhere}
+.menu .mi .hint{flex:0 0 auto;margin-left:12px;white-space:nowrap;color:#ffd36f}
 .menu .mi.sel .hint{color:#0a0a3a}
 .menu .mtitle{color:#ffd36f;margin-bottom:4px;border-bottom:1px dashed #6fd3ff;padding-bottom:3px}
 .menu .mdesc{color:#9ab;font-size:12px;line-height:15px;margin-top:5px;border-top:1px dashed #445;padding-top:4px;min-height:15px;white-space:normal}
@@ -558,7 +560,7 @@ function menu(items, opts) {
     if (opts.w) m.style.width = opts.w + 'px';
     if (opts.title) m.appendChild(el('div', 'mtitle', opts.title));
     const rows = items.map((it, i) => {
-      const r = el('div', 'mi' + (it.disabled ? ' dis' : ''), esc(it.label) + (it.hint ? `<span class="hint">${it.hint}</span>` : ''));
+      const r = el('div', 'mi' + (it.disabled ? ' dis' : ''), `<span class="lab">${esc(it.label)}</span>` + (it.hint ? `<span class="hint">${it.hint}</span>` : ''));
       r.onmouseenter = () => setSel(i); r.onclick = e => { e.stopPropagation(); setSel(i); pick(); };
       m.appendChild(r); return r;
     });
@@ -994,10 +996,10 @@ async function weekdayHub() {
 async function planWeek() {
   const items = Object.keys(ACTS).map(k => {
     const a = ACTS[k]; const lacks = a.money < 0 && S.money < -a.money;
-    return { label: a.name, value: k, hint: a.stress > 0 ? 'Stress+' + a.stress : '', desc: a.desc + (lacks ? '  (not enough money)' : ''), disabled: lacks, why: 'Not enough money.' };
+    return { label: a.name, value: k, hint: a.stress > 0 ? 'Stress+' + a.stress : a.stress < 0 ? '<span style="color:#7fe08a">Stress' + a.stress + '</span>' : '', desc: a.desc + (lacks ? '  (not enough money)' : ''), disabled: lacks, why: 'Not enough money.' };
   });
   items.push({ label: 'Back', value: null });
-  const k = await menu(items, { title: 'Weekday plan', cancel: null, w: 340, x: 280, y: 20 });
+  const k = await menu(items, { title: 'Weekday plan', cancel: null, w: 372, x: 260, y: 20 });
   if (!k) return false;
   await runWeek(k); return true;
 }
