@@ -561,7 +561,13 @@ function menu(items, opts) {
     if (opts.title) m.appendChild(el('div', 'mtitle', opts.title));
     const rows = items.map((it, i) => {
       const r = el('div', 'mi' + (it.disabled ? ' dis' : ''), `<span class="lab">${esc(it.label)}</span>` + (it.hint ? `<span class="hint">${it.hint}</span>` : ''));
-      r.onmouseenter = () => setSel(i); r.onclick = e => { e.stopPropagation(); setSel(i); pick(); };
+      r.onmouseenter = () => setSel(i);
+      r.onpointerdown = e => { r._touch = e.pointerType === 'touch' || e.pointerType === 'pen'; r._wasSel = sel === i && r.classList.contains('sel'); };
+      r.onclick = e => {
+        e.stopPropagation();
+        if (r._touch && desc && !r._wasSel) { r._touch = false; setSel(i); snd('cursor'); desc.innerHTML = (items[i].desc || '') + `<div class="dim" style="font-size:12px">Tap again to choose</div>`; return; }
+        r._touch = false; setSel(i); pick();
+      };
       m.appendChild(r); return r;
     });
     const desc = items.some(it => it.desc) ? el('div', 'mdesc') : null;
