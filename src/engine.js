@@ -298,10 +298,7 @@ function buildDOM() {
     const gw = W * s, gh = H * s, portrait = vh > vw * 1.1;
     const x = L + (aw - gw) / 2, y = portrait ? T + Math.max(10, Math.min((ah - gh) / 2, ah * 0.12)) : T + (ah - gh) / 2;
     screen.style.transform = `translate(${Math.round(x)}px,${Math.round(y)}px) scale(${s})`;
-    if (portrait && touch) {
-      tip.style.display = 'block'; tip.style.top = Math.round(y + gh + 18) + 'px';
-      tip.innerHTML = '<b>Turn your phone sideways</b> for a bigger screen.' + (standalone ? '' : isIOS ? '<br><br>For full screen with no browser bars: tap Share, then <b>Add to Home Screen</b>, and play from your home screen.' : '<br><br>For full screen: turn sideways and tap <b>Full screen</b>, or use <b>Install app</b> in your browser menu.');
-    } else tip.style.display = 'none';
+    tip.style.display = 'none';
     const side = vw - L - Rr - gw;
     if (touch && !portrait && !standalone && !isFS() && side >= 90) { fsb.style.display = 'block'; fsb.style.right = Math.round(Rr + 6) + 'px'; fsb.style.bottom = Math.round(B + 8) + 'px'; }
     else fsb.style.display = 'none';
@@ -565,7 +562,7 @@ function menu(items, opts) {
       r.onpointerdown = e => { r._touch = e.pointerType === 'touch' || e.pointerType === 'pen'; r._wasSel = sel === i && r.classList.contains('sel'); };
       r.onclick = e => {
         e.stopPropagation();
-        if (r._touch && desc && !r._wasSel) { r._touch = false; setSel(i); snd('cursor'); desc.innerHTML = (items[i].desc || '') + `<div class="dim" style="font-size:12px">Tap again to choose</div>`; return; }
+        if (r._touch && desc && !r._wasSel) { r._touch = false; setSel(i); snd('cursor'); return; }
         r._touch = false; setSel(i); pick();
       };
       m.appendChild(r); return r;
@@ -990,7 +987,7 @@ async function weekdayHub() {
       { label: 'Notebook', value: 'note', desc: 'Stats, people, items, relics.' },
       { label: 'Items', value: 'items', desc: 'Use self-improvement items.', disabled: !Object.keys(USABLE).some(k => S.inv[k] > 0), why: 'No usable items yet. The Floating Market sells them.' },
       { label: 'System', value: 'sys', desc: 'Save, load, settings.' },
-    ], { x: 440, y: 70, w: 160, title: 'Monday', hint: 'plan' });
+    ], { x: 440, y: 70, w: 160, title: 'Monday' });
     HUB = false;
     if (v === 'plan') { const done = await planWeek(); if (done) return; }
     if (v === 'phone') await phone('weekday');
@@ -1592,7 +1589,7 @@ async function credits(title, key, firstEnding) {
     ['Relics in museum', Object.keys(META.relics).length + ' / ' + Object.keys(RELICS).length],
   ];
   for (const [a, b] of roll) { c.innerHTML = `<div class="small">${esc(a)}</div><div style="font-size:22px;line-height:30px;color:#ffd36f;margin-top:6px">${esc(b)}</div>`; await sleep(a === 'ENDING' ? 2600 : 1900); }
-  c.innerHTML = `<div class="gold" style="font-size:20px">Thank you for playing</div><div style="margin-top:14px">Endings found: ${Object.keys(META.endings).length}</div>${firstEnding ? '<div class="pinkc" style="margin-top:10px">A new figure waits at the Sunken Shrine.<br>She will remember you next year.</div>' : ''}<div class="small" style="margin-top:20px">Click to continue</div>`;
+  c.innerHTML = `<div class="gold" style="font-size:20px">Thank you for playing</div><div style="margin-top:14px">Endings found: ${Object.keys(META.endings).length}</div>${firstEnding ? '<div class="pinkc" style="margin-top:10px">A new figure waits at the Sunken Shrine.<br>She will remember you next year.</div>' : ''}`;
   await new Promise(r => { c.onclick = r; pushKey(e => { if ([' ', 'Enter', 'Escape', 'z'].includes(e.key)) r(); return true; }); });
   popKey(); c.remove();
 }
@@ -1647,7 +1644,7 @@ function eventHint(id) {
   const need = [];
   const ew = earliestWeek(id, g.events.indexOf(e));
   if (S.week < ew) need.push('more time (around ' + MONL[weekInfo(ew).m] + ')');
-  if (st.aff < (e.minAff || 0)) { const h = Object.entries(g.haunts || {}).sort((x, y) => y[1] - x[1])[0]; need.push('a closer bond' + (h && LOCS[h[0]] ? ' (spend time with her; she is often at ' + LOCS[h[0]].name + ')' : '')); }
+  if (st.aff < (e.minAff || 0)) { const h = Object.entries(g.haunts || {}).sort((x, y) => y[1] - x[1])[0]; need.push('a closer bond' + (h && LOCS[h[0]] ? ' (often at ' + LOCS[h[0]].name + ')' : '')); }
   if (e.stats) for (const k in e.stats) { if (k === 'all') { if (!STATS.every(s => S.stats[s] >= e.stats.all)) need.push('all stats ' + e.stats.all); } else if ((S.stats[k] || 0) < e.stats[k]) need.push(STATN[k] + ' ' + e.stats[k]); }
   const where = e.where === 'date' ? 'on a date' : e.where === 'weekday' ? 'during the week (' + ((ACTS[g.weekday] || {}).name || '') + ')' : e.where === 'any' ? 'anywhere she hangs out' : 'at ' + ((LOCS[e.where] || {}).name || e.where);
   return need.length ? `<div class="small cyan">Next story beat needs: ${need.join(', ')}</div>` : `<div class="small pinkc">Something is waiting ${esc(where)}.</div>`;
@@ -1668,7 +1665,7 @@ async function titleScreen() {
   const ui = el('div'); ui.id = 'title-ui'; ui.style.display = 'block';
   const cast = GIRLS.map(id => !G(id) ? '' : id === 'mizuha' && !META.mizuha ? `<div class="lockface" title="???">?</div>` : `<img class="px" src="${faceURL(id, 'happy')}" title="${esc(G(id).name)}">`).join('');
   ui.innerHTML = (window.LOGO_ART ? `<img class="px" src="${window.LOGO_ART}" style="position:absolute;left:100px;top:14px;width:440px" alt="MINAMO HEARTBEAT">` : `<div class="logo"><div class="l1">MINAMO HEARTBEAT</div><div class="l2">&#27700;&#38754;&#12495;&#12540;&#12488;&#12499;&#12540;&#12488; &middot; TOKYO 2089</div></div>`) + `<div class="cast">${cast}</div>`
-    + `<div class="small" style="position:absolute;left:8px;bottom:74px;text-shadow:1px 1px 0 #000,-1px -1px 0 #000">Endings ${Object.keys(META.endings).length} &middot; Relics ${Object.keys(META.relics).length}/${Object.keys(RELICS).length} &middot; Courier rank ${Math.min(5, META.runs || 0)}${META.streak > 1 ? ' &middot; Tide streak ' + META.streak : ''}</div><div class="small" style="position:absolute;right:8px;bottom:94px;text-align:right;text-shadow:1px 1px 0 #000,-1px -1px 0 #000">Click / Enter: advance &middot; Arrows: choose<br>M / Tab: menu &middot; Right-click: back &middot; hold Ctrl: skip</div>`;
+    + `<div class="small" style="position:absolute;left:8px;bottom:74px;text-shadow:1px 1px 0 #000,-1px -1px 0 #000">Endings ${Object.keys(META.endings).length} &middot; Relics ${Object.keys(META.relics).length}/${Object.keys(RELICS).length} &middot; Courier rank ${Math.min(5, META.runs || 0)}${META.streak > 1 ? ' &middot; Tide streak ' + META.streak : ''}</div>`;
   screen.insertBefore(ui, layer);
   await sleep(200);
   const fr = rollFortune();
@@ -1722,14 +1719,14 @@ async function extras() {
       content.querySelectorAll('[data-cg]').forEach(d => d.onclick = () => { cgId = d.dataset.cg; pn.close(); });
     } else if (i === 1) {
       const ms = Object.entries(META.memories);
-      if (!ms.length) { content.innerHTML = '<div class="small">Story events you witness are kept here to replay.</div>'; return; }
-      content.innerHTML = '<div class="small">Click a memory to replay it.</div><div class="scroll" style="height:310px"><div class="grid">' + ms.map(([k, m]) => `<div class="cell got" data-k="${k}" style="cursor:pointer"><span style="color:${(G(m.g) || {}).color || '#fff'}">${esc((G(m.g) || {}).name || '')}</span> ${esc(m.t || k)}</div>`).join('') + '</div></div>';
+      if (!ms.length) { content.innerHTML = ''; return; }
+      content.innerHTML = '<div class="scroll" style="height:310px"><div class="grid">' + ms.map(([k, m]) => `<div class="cell got" data-k="${k}" style="cursor:pointer"><span style="color:${(G(m.g) || {}).color || '#fff'}">${esc((G(m.g) || {}).name || '')}</span> ${esc(m.t || k)}</div>`).join('') + '</div></div>';
       content.querySelectorAll('[data-k]').forEach(d => d.onclick = () => { replayId = d.dataset.k; pn.close(); });
     } else if (i === 2) content.innerHTML = relicHTML();
     else if (i === 4) {
       const tl = (A98() && A98().trackList) ? A98().trackList() : [];
       const cur = A98() ? A98().current : null;
-      content.innerHTML = '<div class="small">Music Room: click a track to play it.</div><div class="scroll" style="height:310px">' + tl.map((t, n) => `<div class="cell got" data-t="${t.id}" style="cursor:pointer;margin:2px 0">${t.id === cur ? '<span class="gold">&#9654;</span> ' : ''}${String(n + 1).padStart(2, '0')}. ${esc(t.name)}</div>`).join('') + '</div>';
+      content.innerHTML = '<div class="scroll" style="height:310px">' + tl.map((t, n) => `<div class="cell got" data-t="${t.id}" style="cursor:pointer;margin:2px 0">${t.id === cur ? '<span class="gold">&#9654;</span> ' : ''}${String(n + 1).padStart(2, '0')}. ${esc(t.name)}</div>`).join('') + '</div>';
       content.querySelectorAll('[data-t]').forEach(d => d.onclick = () => { music(d.dataset.t); draw(4); });
     } else {
       const ks = Object.keys(ACH);
