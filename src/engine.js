@@ -298,7 +298,10 @@ function buildDOM() {
     const gw = W * s, gh = H * s, portrait = vh > vw * 1.1;
     const x = L + (aw - gw) / 2, y = portrait ? T + Math.max(10, Math.min((ah - gh) / 2, ah * 0.12)) : T + (ah - gh) / 2;
     screen.style.transform = `translate(${Math.round(x)}px,${Math.round(y)}px) scale(${s})`;
-    tip.style.display = 'none';
+    if (portrait && touch) {
+      tip.style.display = 'block'; tip.style.top = Math.round(y + gh + 18) + 'px';
+      tip.innerHTML = '<b>Turn your phone sideways</b> for a bigger screen.' + (standalone ? '' : isIOS ? '<br><br>For full screen with no browser bars: tap Share, then <b>Add to Home Screen</b>, and play from your home screen.' : '<br><br>For full screen: turn sideways and tap <b>Full screen</b>, or use <b>Install app</b> in your browser menu.');
+    } else tip.style.display = 'none';
     const side = vw - L - Rr - gw;
     if (touch && !portrait && !standalone && !isFS() && side >= 90) { fsb.style.display = 'block'; fsb.style.right = Math.round(Rr + 6) + 'px'; fsb.style.bottom = Math.round(B + 8) + 'px'; }
     else fsb.style.display = 'none';
